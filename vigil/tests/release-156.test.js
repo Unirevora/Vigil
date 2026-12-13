@@ -5,7 +5,7 @@ import {BackupRepository,BACKUP_KEY} from '../src/storage/backups.js';
 import {storageFootprint,formatFootprint} from '../src/storage/footprint.js';
 import {githubProxyEnvironment,githubTransportFetch} from '../scripts/github-transport.mjs';
 import {buildCSS} from '../scripts/build-css.mjs';
-import {readStyles,styleModules} from './support/styles.js';
+import {readStyles,styleModules,plain} from './support/styles.js';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const entry={id:'one',date:'2026-11-15',title:'私密札记',content:'# 今晚',createdAt:'2026-11-15T00:00:00.000Z',updatedAt:'2026-11-15T00:00:00.000Z'};
 const store=()=>{
@@ -27,7 +27,7 @@ test('1.5.6：24 层样式来源合并为一次运行时请求，并保留覆盖
   assert.ok(manifest.styles.includes(`/src/styles/${name}.css`),name);
  const result=await buildCSS();
  assert.equal(result.styles,manifest.styles.length);
- assert.equal(read('assets/vigil.css').includes('background:rgba(47,51,58,.97)!important;'),true);
+ assert.equal(plain(read('assets/vigil.css')).includes('background:rgba(47,51,58,.97);'),true);
  assert.match(read('assets/vigil.css'),/src\/styles\/surfaces\.css/);
 });
 test('1.5.6：暗色对比规则显式覆盖统计、回顾、顶栏，不能只覆盖文字',()=>{
@@ -36,7 +36,7 @@ test('1.5.6：暗色对比规则显式覆盖统计、回顾、顶栏，不能只
  assert.match(css,/\.reflection-panel blockquote/);
  assert.match(css,/\.insight-metric\{[\s\S]*?background:/);
  assert.match(css,/\.topbar::before/);
- assert.match(css,/background:none!important/);
+ assert.match(plain(css),/background:none/);
 });
 test('1.5.6：连续相同内容只保留一份快照，不重写安全备份',()=>{
  const db=store(),repo=new BackupRepository(db);

@@ -14,6 +14,8 @@
 ### 样式接口
 
 - `tokens.css` 声明层叠顺序。面板统一走 `--panel-bg / --panel-edge / --panel-shadow / --panel-radius`，正文统一走 `--prose-size / --prose-leading / --prose-measure / --prose-spacing`，页面动效时长统一为 `--motion-page`。功能模块不再直接引用底层玻璃变量。
+- 全部样式模块改为分层覆盖，层级依次为 `vendor / base / tuned / overrides / states`，不再使用 `!important`。CodeMirror 的样式由构建器放进最低层。
+- 删除 92 条永远被同一选择器的更高层规则覆盖的声明，以及 5 条没有引用的选择器。
 - 正文默认字号 18px、行高 1.9，阅读与写作共用同一组排版变量。
 - 首页样式模块整体重写为 token 驱动，删除旧打字机 CSS 与未使用的 `hero-paper` 视图。
 
@@ -38,6 +40,10 @@
 ### 性能
 
 - 两套字体按用字分片为 WOFF2 并长期缓存。本机实测首页冷启动传输量由 16.9 MB 降至 2.7 MB。分片需先运行一次 `npm run build:css` 生成；纯静态托管仍使用原始 TTF。
+
+### 修复
+
+- 侧栏品牌区按内容宽度缩放，「不眠手记」与副标题在 901–1440px 宽度下不再被裁切；收起侧栏时印记不再被裁切。
 
 ### 文档与测试
 

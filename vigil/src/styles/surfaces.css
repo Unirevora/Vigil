@@ -1,21 +1,25 @@
 /* Frosted-glass surfaces shared by cards, panels, papers and dialogs. */
-/* Glass belongs on action chips. Reading text always keeps a stable paper. */
-.main-inner :is(.reading-paper,.editor-paper,.github-detail){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* All night reading surfaces must own BOTH their ink and their background.
-   White-on-white metrics and mixed paper/night review cards were root causes. */
-:root[data-theme=night] body .main-inner :is(
-  .insight-metric,.insight-panel,.insight-panel.task-panel,.link-panel,.topic-panel,
-  .note-card,.filter-panel,.reading-paper,.editor-paper,.calendar-card,.archive-mini-card,
-  .github-connect,.github-files,.github-detail,.data-action-card,.data-summary > div,
-  .list-surface,.season-current,
-  .hou-panel,.dial-panel,.season-verse,.vintage-panel,.surface
-){background:color-mix(in srgb,var(--surface) var(--paper-opacity,91%),transparent)!important;background-image:none!important;border-color:var(--stroke)!important;color:var(--ink)!important;text-shadow:none!important}
-:root[data-theme=night] body .main-inner :is(.insights-head,.page-head) h1{color:#f4f2ec!important;opacity:1!important}
-:root[data-theme=night] body .main-inner :is(.insights-head,.page-head) p{color:#bfc8c5!important;opacity:1!important}
-@media (prefers-reduced-transparency:reduce){
-  :root[data-theme=night] body .main-inner :is(.insight-metric,.insight-panel,.reading-paper,.editor-paper){background:var(--surface)!important}
+@layer base{
+  /* Glass belongs on action chips. Reading text always keeps a stable paper. */
+
+  /* All night reading surfaces must own BOTH their ink and their background.
+     White-on-white metrics and mixed paper/night review cards were root causes. */
 }
-:root[data-theme=night] body .main-inner :is(.note-date,.reading-date){color:#efa58c!important}
+
+@layer tuned{
+.main-inner :is(.reading-paper,.editor-paper,.github-detail){-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-theme=night] body .main-inner :is(
+    .insight-metric,.insight-panel,.insight-panel.task-panel,.link-panel,.topic-panel,
+    .note-card,.filter-panel,.reading-paper,.editor-paper,.calendar-card,.archive-mini-card,
+    .github-connect,.github-files,.github-detail,.data-action-card,.data-summary > div,
+    .list-surface,.season-current,
+    .hou-panel,.dial-panel,.season-verse,.vintage-panel,.surface
+  ){background:color-mix(in srgb,var(--surface) var(--paper-opacity,91%),transparent);background-image:none;border-color:var(--stroke);color:var(--ink);text-shadow:none}
+  :root[data-theme=night] body .main-inner :is(.insights-head,.page-head) h1{color:#f4f2ec;opacity:1}
+  :root[data-theme=night] body .main-inner :is(.insights-head,.page-head) p{color:#bfc8c5;opacity:1}
+  @media (prefers-reduced-transparency:reduce){:root[data-theme=night] body .main-inner :is(.insight-metric,.insight-panel,.reading-paper,.editor-paper){background:var(--surface)}}
+  :root[data-theme=night] body .main-inner :is(.note-date,.reading-date){color:#efa58c}
+}
 @layer overrides{
   /* ---------------------------------------------------------------- frosted glass
      Glass for interface surfaces: cards, panels, menus, toolbars and dialogs.
@@ -25,21 +29,21 @@
     .note-card,.filter-panel,.vintage-panel:not(.season-verse),.heritage-stats,.illustrated-slip,
     .insight-metric,.insight-panel:not(.reflection-panel),.surface,
     .github-anonymous-option,.notebook-repo-strip,.reader-backlinks,.empty
-  ){background-color:var(--panel-bg)!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .main-inner .reflection-panel{background:linear-gradient(142deg,color-mix(in srgb,var(--panel-bg) 86%,var(--appearance-accent-soft)),color-mix(in srgb,var(--panel-bg) 88%,var(--green-soft)))!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  ){background-color:var(--panel-bg);border-color:var(--panel-edge);box-shadow:var(--panel-shadow);-webkit-backdrop-filter:var(--glass-panel-blur);backdrop-filter:var(--glass-panel-blur)}
+  .main-inner .reflection-panel{background:linear-gradient(142deg,color-mix(in srgb,var(--panel-bg) 86%,var(--appearance-accent-soft)),color-mix(in srgb,var(--panel-bg) 88%,var(--green-soft)));border-color:var(--panel-edge);box-shadow:var(--panel-shadow);-webkit-backdrop-filter:var(--glass-panel-blur);backdrop-filter:var(--glass-panel-blur)}
   /* Matte cotton sheets: warm non-specular edge and subtle stacked-page shadow, contrasting with optical glass chrome.
      The underlay stays on ::before so the paper never traps fixed/sticky descendants. */
-  .main-inner .season-verse{background-color:var(--paper-matte-bg)!important;border-color:var(--paper-sheet-edge)!important;box-shadow:var(--paper-sheet-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .main-inner :is(.reading-paper,.editor-paper){position:relative!important;isolation:isolate!important;background-color:transparent!important;background-image:none!important;border-color:var(--paper-sheet-edge)!important;box-shadow:var(--paper-sheet-shadow)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .main-inner :is(.reading-paper,.editor-paper)::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;border:0!important;border-radius:inherit!important;pointer-events:none!important;background:var(--paper-matte-bg)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .main-inner .season-verse{background-color:var(--paper-matte-bg);border-color:var(--paper-sheet-edge);box-shadow:var(--paper-sheet-shadow);-webkit-backdrop-filter:var(--glass-panel-blur);backdrop-filter:var(--glass-panel-blur)}
+  .main-inner :is(.reading-paper,.editor-paper){position:relative;isolation:isolate;background-color:transparent;background-image:none;border-color:var(--paper-sheet-edge);box-shadow:var(--paper-sheet-shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .main-inner :is(.reading-paper,.editor-paper)::before{content:"";display:block;position:absolute;inset:0;z-index:-1;border:0;border-radius:inherit;pointer-events:none;background:var(--paper-matte-bg);-webkit-backdrop-filter:var(--glass-panel-blur);backdrop-filter:var(--glass-panel-blur)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .main-inner :is(.reading-paper,.editor-paper)::before{background:var(--surface)!important}
+    .main-inner :is(.reading-paper,.editor-paper)::before{background:var(--surface)}
     .main-inner :is(.note-card,.filter-panel,.vintage-panel,.heritage-stats,.illustrated-slip,.insight-metric,
-        .insight-panel,.surface,.github-anonymous-option,.notebook-repo-strip,.reader-backlinks,.empty){background:var(--surface)!important;background-color:var(--surface)!important}
+        .insight-panel,.surface,.github-anonymous-option,.notebook-repo-strip,.reader-backlinks,.empty){background:var(--surface);background-color:var(--surface)}
   }
   @media (prefers-reduced-transparency:reduce){
-    .main-inner :is(.reading-paper,.editor-paper)::before{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    .main-inner :is(.reading-paper,.editor-paper)::before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
     .main-inner :is(.note-card,.filter-panel,.vintage-panel,.heritage-stats,.illustrated-slip,.insight-metric,
-        .insight-panel,.surface,.github-anonymous-option,.notebook-repo-strip,.reader-backlinks,.empty){background:var(--surface)!important;background-color:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+        .insight-panel,.surface,.github-anonymous-option,.notebook-repo-strip,.reader-backlinks,.empty){background:var(--surface);background-color:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
   }
 }

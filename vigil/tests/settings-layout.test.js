@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {settingsView,SETTINGS_TABS} from '../src/ui/views/settings.js';
 import {DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
-import {readStyle} from './support/styles.js';
+import {readStyle,plain} from './support/styles.js';
 import {readFileSync} from 'node:fs';
 
 const state={appearance:DEFAULT_APPEARANCE,entries:[],drafts:[],backups:[],github:{},aboutDiagnostics:null};
@@ -28,8 +28,8 @@ test('开关下的强度控件统一禁用，旧设置类和标签卡片规则�
   assert.doesNotMatch(css,/\.setting-(?:inline|value|controls|range|switch)\b|\.settings-drape-|\.settings-effect-tag\b/);
   assert.doesNotMatch(css,/\.settings-tab(?:[ .:{]|\[)|\.settings-hub-head h1/,'标签与标题只复用全站组件');
   assert.match(css,/\.settings-effect-controls\{[^}]*display:grid/);
-  assert.match(css,/\.settings-hub \.settings-group\{background:transparent!important/,'夜间分组也保持平面，不继承旧卡片背景');
-  assert.match(readStyle('pages'),/\.page-head\.page-titlebar\{[^}]*flex-wrap:wrap!important/,'窄屏标题与操作换行由页面标题组件负责');
+  assert.match(plain(css),/\.settings-hub \.settings-group\{background:transparent/,'夜间分组也保持平面，不继承旧卡片背景');
+  assert.match(plain(readStyle('pages')),/\.page-head\.page-titlebar\{[^}]*flex-wrap:wrap/,'窄屏标题与操作换行由页面标题组件负责');
   assert.doesNotMatch(readStyle('tokens'),/--settings-preview-image/);
   assert.doesNotMatch(readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),/--settings-preview-image|case 'remove-background'|case 'remove-hero'/);
 });
@@ -40,7 +40,7 @@ test('设置标题和标签处于滚动区外，导入导出卡片使用完整�
   assert.match(css,/\.settings-window\{[^}]*height:min\(740px,calc\(100dvh/);
   assert.match(css,/\.settings-hub-panel\{[^}]*overflow:auto/);
   assert.match(css,/\.data-action-card\{[^}]*display:flex;[^}]*padding:22px/);
-  assert.doesNotMatch(css,/\.data-action-card\{[^}]*border:0!important;[^}]*border-radius:0!important/);
+  assert.doesNotMatch(plain(css),/\.data-action-card\{[^}]*border:0;[^}]*border-radius:0/);
 });
 
 test('设置入口位于侧栏底部，浮层独立于当前页面',()=>{

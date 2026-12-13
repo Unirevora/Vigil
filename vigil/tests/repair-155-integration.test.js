@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {GithubClient} from '../src/github/api.js';
 import {normalizeAppearance,DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
-import {readStyles,styleModules} from './support/styles.js';
+import {readStyles,styleModules,plain} from './support/styles.js';
 
 const read=file=>readFileSync(new URL(`../${file}`,import.meta.url),'utf8');
 
@@ -50,7 +50,7 @@ test('默认背景四张图片互不重复，图片与渲染采样保持一致',
 test('夜色背景强度不被历史规则压灭，纯色模式可真正清除镜片画面',()=>{
   const css=readStyles();
   const main=read('src/controllers/appearance.js');
-  assert.match(css,/opacity:var\(--wallpaper-alpha-night[^)]*\)!important/);
+  assert.match(plain(css),/opacity:var\(--wallpaper-alpha-night[^)]*\)/);
   assert.match(css,/body\[data-wallpaper=none\]::before/);
   assert.match(main,/--wallpaper-alpha-night/);
   assert.match(main,/--glass-scene-url','none'/);

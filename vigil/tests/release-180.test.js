@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {readStyles,readStyle,styleModules} from './support/styles.js';
+import {readStyles,readStyle,styleModules,plain} from './support/styles.js';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const exists=file=>existsSync(new URL('../'+file,import.meta.url));
 
 test('v1.8.0：层叠顺序与面板、正文、动效三组样式接口只在 tokens 定义',()=>{
   const tokens=readStyle('tokens');
-  assert.match(tokens,/^@layer overrides, reset, layout, components, pages, states, accessibility;/);
+  assert.match(tokens, /@layer vendor, base, tuned, overrides, states;/);
   for(const name of ['--panel-bg','--panel-edge','--panel-shadow','--panel-radius','--panel-gap',
     '--prose-size','--prose-leading','--prose-measure','--prose-spacing','--motion-page']){
     assert.match(tokens,new RegExp(`${name}:`),name);
@@ -19,7 +19,17 @@ test('v1.8.0：层叠顺序与面板、正文、动效三组样式接口只在 t
   assert.ok(modules.length>=15);
   for(const name of modules){
     assert.doesNotMatch(read('src/styles/'+name),/var\(--glass-panel-(bg|edge|shadow)\)/,`${name} 应使用 --panel-* 接口`);
+    assert.doesNotMatch(plain(read('src/styles/'+name)),/!\s*important/i,`${name} 不应再使用 !important`);
   }
+  assert.match(read('scripts/build-css.mjs'), /@layer vendor\{/,'第三方样式由构建器放进最低层');
+});
+
+test('v1.8.0：侧栏品牌区按内容宽度缩放，文字不再被裁切',()=>{
+  const shell=plain(readStyle('shell'));
+  assert.match(shell,/\.sidebar-inner\{container-type:inline-size\}/);
+  assert.match(shell,/\.sidebar \.brand > div:not\(\.brand-seal\)\{[^}]*flex:none;overflow:hidden/);
+  assert.match(shell,/\.sidebar \.brand-name\{font:600 24px\/1\.27 var\(--font-display\);[^}]*white-space:nowrap/);
+  assert.match(shell, /@supports \(width:1cqw\)\{[\s\S]*?\.sidebar \.brand-name\{font-size:clamp\(19px,14\.2cqw,30px\)\}/);
 });
 
 test('v1.8.0：编辑器与公式库按需加载，首页不再预载',()=>{

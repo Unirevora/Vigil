@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {markdownSafeStart} from '../src/editor/live-markdown.js';
 import {editorView} from '../src/ui/views/editor.js';
+import {plain} from './support/styles.js';
 
 test('reading mode leaves initial Markdown rendering to the unified editor',()=>{
   const html=editorView({draft:{title:'长文',date:'2026-01-01',content:'# 章节\n\n正文',tags:[],mood:''},
@@ -110,13 +111,15 @@ test('virtualized repaint ignores height changes below the actual visible anchor
 });
 
 test('block widgets carry spacing as borders, not collapsing margins',async()=>{
-  const css=await readFile(new URL('../src/styles/editor.css',import.meta.url),'utf8');
-  assert.match(css,/\.cm-active-block-preview\{margin-top:0!important;margin-bottom:0!important;border-top:6px solid transparent/);
+  const css=plain(await readFile(new URL('../src/styles/editor.css',import.meta.url),'utf8'));
+  assert.match(css,/\.cm-active-block-preview\{border-top:6px solid transparent/);
+  assert.match(css,/\.cm-active-block-preview\{margin-top:0;margin-bottom:0\}/);
   assert.match(css,/\.cm-preview-slot\{/);
 });
 
 test('inline math keeps an intrinsic inline box outside .article-content (callouts in editor widgets)',async()=>{
-  const css=await readFile(new URL('../src/styles/reader.css',import.meta.url),'utf8');
-  assert.match(css,/(?:^|\n)\.math-inline\{display:inline-block!important;[^}]*white-space:nowrap;width:max-content/);
-  assert.match(css,/(?:^|\n)\.math-inline math\{display:inline-block!important;width:max-content!important/);
+  const css=plain(await readFile(new URL('../src/styles/reader.css',import.meta.url),'utf8'));
+  assert.match(css,/(?:^|\n)\s*\.math-inline\{display:inline-block\}/);
+  assert.match(css,/(?:^|\n)\s*\.math-inline\{vertical-align:baseline;[^}]*white-space:nowrap;width:max-content/);
+  assert.match(css,/(?:^|\n)\s*\.math-inline math\{display:inline-block;width:max-content\}/);
 });

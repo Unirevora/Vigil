@@ -57,6 +57,9 @@ export async function buildCSS(){
       }
     }
     css=await rewriteUrls(css,name,missing);
+    // Third-party CSS sits in the lowest tier and keeps no !important of its own,
+    // so project rules win by tier instead of by specificity.
+    if(name.startsWith('/vendor/'))css=`@layer vendor{\n${css.replace(/\s*!\s*important(?=\s*[;}])/gi,'')}\n}`;
     contents.push(`/* ---- ${name} ---- */\n${css.trim()}\n`);
   }
   const output=`/* Generated automatically by npm run build:css. Edit modules, not this file. */\n`+contents.join('\n');

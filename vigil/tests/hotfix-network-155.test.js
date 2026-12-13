@@ -6,7 +6,7 @@ import {once} from 'node:events';
 import {handleGithubProxy} from '../scripts/github-proxy.mjs';
 import {GithubClient} from '../src/github/api.js';
 import {normalizeAppearance,DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
-import {readStyles,styleModules} from './support/styles.js';
+import {readStyles,styleModules,plain} from './support/styles.js';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
@@ -21,7 +21,7 @@ test('外观设置区间和兼容存储键不变，0-85% 背景强度可用',()=
 });
 test('后置样式统一变量的透明度覆盖，夜色也使用相同背景',()=>{
   const css=readStyles();
-  assert.match(css,/opacity:var\(--wallpaper-alpha\)!important/);
+  assert.match(plain(css),/opacity:var\(--wallpaper-alpha\)/);
   assert.match(read('src/controllers/appearance.js'),/--paper-opacity/);
   assert.match(css,/data-theme=night/);
   assert.match(css,/glass-lens-canvas/);

@@ -16,3 +16,8 @@ export function readStyles(){
 export function readStyle(name){
   return read(`src/styles/${name}.css`);
 }
+
+/** Authored CSS without comments and without the legacy `!important` tokens, for rule matching across tiers. */
+export function plain(css){
+  return css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s*!\s*important(?=\s*[;}])/gi,'');
+}

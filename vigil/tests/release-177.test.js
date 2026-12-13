@@ -11,7 +11,7 @@ import {almanacView} from '../src/ui/views/almanac.js';
 import {editorView} from '../src/ui/views/editor.js';
 import {aboutPanel} from '../src/ui/views/about.js';
 import {captureMotionRect,animatePaperUnfold} from '../src/ui/motion.js';
-import {readStyles,readStyle} from './support/styles.js';
+import {readStyles,readStyle,plain} from './support/styles.js';
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 
@@ -92,7 +92,7 @@ test('v1.7.7：编年目录分卷眉、卷首跨列导读，且所有卡片预�
   assert.match(editorial,/data-entry-card="n1"/);
 
   const entriesCss=readStyle('entries');
-  assert.match(entriesCss,/\.note-link p\{font:400 13\.5px\/1\.82 var\(--font-body\)!important/);
+  assert.match(plain(entriesCss),/\.note-link p\{font:400 13\.5px\/1\.82 var\(--font-body\)/);
   assert.doesNotMatch(entriesCss,/note-card-aphorism|#f7edda/);
 
   const page=entriesView({entries:notes,drafts:[],github:{connected:false,config:null},entriesSource:'local',filters:{},query:'',order:'desc'});
@@ -105,9 +105,9 @@ test('v1.7.7：「器透而纸温」材质反差——哑光棉纸与光学玻�
   const surfaces=readStyle('surfaces');
   for(const token of ['--paper-matte-bg:','--paper-sheet-edge:','--paper-stack-sheet:','--paper-sheet-shadow:'])
     assert.ok(tokens.includes(token),token);
-  assert.match(surfaces,/\.main-inner :is\(\.reading-paper,\.editor-paper\)\{[^}]*border-color:var\(--paper-sheet-edge\)!important;box-shadow:var\(--paper-sheet-shadow\)!important;[^}]*backdrop-filter:none!important/);
-  assert.match(surfaces,/\.main-inner :is\(\.reading-paper,\.editor-paper\)::before\{[^}]*background:var\(--paper-matte-bg\)!important/);
-  assert.match(surfaces,/\.main-inner \.season-verse\{[^}]*background-color:var\(--paper-matte-bg\)!important;border-color:var\(--paper-sheet-edge\)!important;box-shadow:var\(--paper-sheet-shadow\)!important/);
+  assert.match(plain(surfaces),/\.main-inner :is\(\.reading-paper,\.editor-paper\)\{[^}]*border-color:var\(--paper-sheet-edge\);box-shadow:var\(--paper-sheet-shadow\);[^}]*backdrop-filter:none/);
+  assert.match(plain(surfaces),/\.main-inner :is\(\.reading-paper,\.editor-paper\)::before\{[^}]*background:var\(--paper-matte-bg\)/);
+  assert.match(plain(surfaces),/\.main-inner \.season-verse\{[^}]*background-color:var\(--paper-matte-bg\);border-color:var\(--paper-sheet-edge\);box-shadow:var\(--paper-sheet-shadow\)/);
 });
 
 test('v1.7.7：散文书页阅读界面、实时/阅读共用引用竖线、日历空白格无框与双列竖排节气签',()=>{
@@ -135,7 +135,7 @@ test('v1.7.7：散文书页阅读界面、实时/阅读共用引用竖线、日�
   const readerCss=readStyle('reader');
   assert.match(readerCss,/\.reading-header\{[^}]*max-width:var\(--reading-measure\);margin:0 auto/);
   assert.match(readerCss,/\.markdown-quote,\.article-content \.markdown-quote\{[^}]*border-left:2px solid/);
-  assert.match(readStyle('chronicle'),/\.day\.blank\{background:transparent!important;border-color:transparent!important/);
+  assert.match(plain(readStyle('chronicle')),/\.day\.blank\{background:transparent;border-color:transparent/);
   assert.doesNotMatch(readStyle('home'),/#e7ddd0/);
 });
 
@@ -144,7 +144,7 @@ test('v1.7.7：草稿回退原稿自动清理、桌面顶栏去重、编辑器�
   const editor=readStyle('editor');
   const main=read('src/main.js');
   assert.match(read('src/controllers/drafts.js'),/if\(signature===state\.originalDraft\)\{[\s\S]*?drafts\.remove\(draftKey\(\)\)/);
-  assert.match(shell,/@media \(min-width:901px\)\{\s*html body \.topbar \.header-settings\{display:none!important\}/);
+  assert.match(plain(shell),/@media \(min-width:901px\)\{\s*html body \.topbar \.header-settings\{display:none\}/);
   assert.match(editor,/\.refined-editor\.is-typing :is\(\.editor-topline,\.editor-properties,\.unified-toolbar,\.editor-outline-handles,\.editor-foot\)\{opacity:\.44\}/);
   assert.match(main,/function enterTypingQuietude\(\)/);
   assert.match(main,/function exitTypingQuietude\(\)/);

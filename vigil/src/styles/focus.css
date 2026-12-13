@@ -2,16 +2,16 @@
 @layer overrides{
   /* Scrollbars are hidden everywhere (wheel, trackpad, touch and keyboard scrolling still work),
      including CodeMirror's own scrollbar elements. */
-  *{scrollbar-width:none!important}
-  *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+  *{scrollbar-width:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 
   /* Focus: no theme-coloured box. Text fields show only the caret; a mouse click never shows a ring.
      Keyboard navigation (:focus-visible on non-text controls) keeps a faint rounded halo. */
-  :focus,:focus-visible{outline:none!important}
-  :is(input,textarea,select,[contenteditable],.CodeMirror textarea):focus{outline:none!important;box-shadow:none}
-  .vigil-select-trigger[aria-expanded=true]{outline:none!important}
+  :focus,:focus-visible{outline:none}
+  :is(input,textarea,select,[contenteditable],.CodeMirror textarea):focus{outline:none;box-shadow:none}
+  .vigil-select-trigger[aria-expanded=true]{outline:none}
   :is(button,a,summary,[role=tab],[tabindex]:not([tabindex="-1"]),.vigil-select-trigger):focus-visible{
-    outline:2px solid color-mix(in srgb,var(--appearance-accent) 26%,transparent)!important;outline-offset:2px!important;
+    outline:2px solid color-mix(in srgb,var(--appearance-accent) 26%,transparent);outline-offset:2px;
   }
-  .vigil-tabs .vigil-tab:focus-visible{outline-offset:-4px!important;border-radius:12px!important}
+  .vigil-tabs .vigil-tab:focus-visible{outline-offset:-4px;border-radius:12px}
 }

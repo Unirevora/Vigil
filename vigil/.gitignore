@@ -6,3 +6,6 @@ fonts/*.ttf
 fonts/*.otf
 fonts/*.woff2
 fonts/subsets/
+__pycache__/
+.qa-tmp/
+.playwright-mcp/

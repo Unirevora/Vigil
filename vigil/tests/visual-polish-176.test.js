@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readStyles,readStyle} from './support/styles.js';
+import {readStyles,readStyle,plain} from './support/styles.js';
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 
@@ -21,14 +21,14 @@ test('v1.7.6 视觉打磨：水墨暗纹日夜适配，清理残留硬编码色�
   const base=readStyle('base');
   assert.match(home,/\.heritage-stat::before,\.illustrated-slip::before\{[^}]*mix-blend-mode:multiply/);
   assert.match(home,/:root\[data-theme=night\] :is\(\.heritage-stat,\.season-teaser,\.home-quick-row \.draft-banner\)::before\{[^}]*mix-blend-mode:screen/);
-  assert.doesNotMatch(home,/\.heritage-stat::before\{display:none!important\}/);
+  assert.doesNotMatch(plain(home),/\.heritage-stat::before\{display:none\}/);
   assert.doesNotMatch(home,/body\[data-page=home\] \.glass-dock\{display:flex\}/);
   assert.doesNotMatch(home,/rgba\(249,240,222,\.72\)/,'夜间次级按钮不再继承暖米色实底');
   assert.doesNotMatch(insights,/body\[data-page=insights\] \.glass-dock\{display:flex\}/);
   assert.doesNotMatch(insights,/#476d61|#345953/);
   assert.doesNotMatch(dialogs,/#413b43|#615560|#413941/);
   assert.match(dialogs,/:root\[data-theme=night\] \.command-result\.active\{[^}]*var\(--appearance-accent\)/);
-  assert.match(base,/:root\[data-theme=night\] \.heritage-copy\{background:transparent!important\}/);
+  assert.match(plain(base),/:root\[data-theme=night\] \.heritage-copy\{background:transparent\}/);
 });
 
 test('v1.7.6 视觉打磨：桌面侧栏折叠文字平滑过渡，弹层补齐退场动画，线索页接入纸片入场',()=>{
@@ -37,7 +37,7 @@ test('v1.7.6 视觉打磨：桌面侧栏折叠文字平滑过渡，弹层补齐�
   const motionCss=readStyle('motion');
   const motionJs=read('src/ui/motion.js');
   const passphraseJs=read('src/ui/passphrase.js');
-  assert.match(shell,/@media \(min-width:901px\)\{[\s\S]*?\.shell\.sidebar-collapsed \.nav-full\{max-width:0!important;opacity:0!important/);
+  assert.match(plain(shell),/@media \(min-width:901px\)\{[\s\S]*?\.shell\.sidebar-collapsed \.nav-full\{max-width:0;opacity:0/);
   assert.doesNotMatch(shell,/^\.shell\.sidebar-collapsed \.nav-full\{display:none\}/m);
   assert.doesNotMatch(readStyle('settings'),/\.appearance-entry :is\(\.nav-full,\.nav-short\)\{display:none\}/);
   assert.match(motionCss,/@keyframes dialog-exit\{/);
@@ -49,10 +49,9 @@ test('v1.7.6 视觉打磨：桌面侧栏折叠文字平滑过渡，弹层补齐�
 });
 
 test('v1.7.6 视觉打磨：回响卡与空状态并入毛玻璃契约，阅读稿纸保持纯净无冗余内套框',()=>{
-  const css=readStyles();
-  const plain=css.replace(/\/\*[\s\S]*?\*\//g,'');
-  assert.match(plain,/\.main-inner \.reading-paper::after\{display:none!important\}/);
-  const frosted=[...plain.matchAll(/([^{}]+)\{[^{}]*backdrop-filter:var\(--glass-panel-blur\)!important/g)].map(m=>m[1]).join(',');
+  const rules=plain(readStyles());
+  assert.match(rules,/\.main-inner \.reading-paper::after\{display:none\}/);
+  const frosted=[...rules.matchAll(/([^{}]+)\{[^{}]*backdrop-filter:var\(--glass-panel-blur\)/g)].map(m=>m[1]).join(',');
   for(const surface of ['.reader-backlinks','.empty','.reflection-panel','.pagination-card'])
     assert.ok(frosted.includes(surface),`${surface} is frosted`);
   assert.match(readStyle('controls'),/\.empty-icon\{[^}]*var\(--appearance-accent-soft\)/);

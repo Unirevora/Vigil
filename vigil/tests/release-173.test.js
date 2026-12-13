@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
-import {readStyles,readStyle,styleModules} from './support/styles.js';
+import {readStyles,readStyle,styleModules,plain} from './support/styles.js';
 import {githubView} from '../src/ui/views/github.js';
 import {aboutPanel} from '../src/ui/views/about.js';
 import {APP_VERSION,RELEASE_NAME} from '../src/core/diagnostics.js';
@@ -9,21 +9,21 @@ import {APP_VERSION,RELEASE_NAME} from '../src/core/diagnostics.js';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 
 test('v1.7.3: 命令面板等对话框使用更厚的玻璃，浅色模式下不会被遮罩染灰',()=>{
-  const css=readStyles();
+  const css=plain(readStyles());
   assert.match(css,/:root\{--glass-dialog-bg:color-mix\(in srgb,var\(--surface\) 92%,transparent\)\}/);
   for(const dialog of ['.modal-layer .modal','.command-dialog','.passphrase-dialog'])
-    assert.ok(css.includes(`${dialog}{background-color:var(--glass-dialog-bg)!important`),dialog);
+    assert.ok(css.includes(`${dialog}{background-color:var(--glass-dialog-bg)`),dialog);
 });
 
 test('v1.7.3: 滚动条全部隐藏，焦点不再出现主题色方框，键盘焦点只留淡淡光晕',()=>{
   assert.equal(styleModules().at(-1),'/src/styles/focus.css','focus policy loads last');
-  const css=readStyle('focus');
+  const css=plain(readStyle('focus'));
   assert.match(css,/@layer overrides\{/);
-  assert.match(css,/\*\{scrollbar-width:none!important\}/);
-  assert.match(css,/\*::-webkit-scrollbar\{display:none!important/);
-  assert.match(css,/:focus,:focus-visible\{outline:none!important\}/);
-  assert.match(css,/:is\(input,textarea,select,\[contenteditable\],\.CodeMirror textarea\):focus\{outline:none!important/);
-  assert.match(css,/outline:2px solid color-mix\(in srgb,var\(--appearance-accent\) 26%,transparent\)!important/);
+  assert.match(css,/\*\{scrollbar-width:none\}/);
+  assert.match(css,/\*::-webkit-scrollbar\{display:none/);
+  assert.match(css,/:focus,:focus-visible\{outline:none\}/);
+  assert.match(css,/:is\(input,textarea,select,\[contenteditable\],\.CodeMirror textarea\):focus\{outline:none/);
+  assert.match(css,/outline:2px solid color-mix\(in srgb,var\(--appearance-accent\) 26%,transparent\)/);
 });
 
 test('v1.7.3: 「本地手记 / GitHub 仓库」标签也支持方向键、Home、End',()=>{

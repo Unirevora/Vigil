@@ -7,7 +7,7 @@ import {settingsView} from '../src/ui/views/settings.js';
 import {entriesView} from '../src/ui/views/entries.js';
 import {DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
 import {APP_VERSION} from '../src/core/diagnostics.js';
-import {readStyle,readStyles,styleModules} from './support/styles.js';
+import {readStyle,readStyles,styleModules,plain} from './support/styles.js';
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const base={
@@ -32,34 +32,33 @@ test('v1.7.1: 全部手记、日历风物、设置共用同一套 vigil-tabs 标
   }
 });
 
-test('v1.7.1: 标签无背景高亮，只有更粗的圆角主题色下划线，并在 @layer 中压过旧 !important',()=>{
-  const css=readStyles();
+test('v1.7.1: 标签无背景高亮，只有更粗的圆角主题色下划线，并放在最高层 overrides',()=>{
+  const css=plain(readStyles());
   assert.match(css,/@layer overrides\{/);
   assert.match(css,/--vigil-tab-bar:4px/);
   const active=css.match(/\.vigil-tabs \.vigil-tab\.active\{([^}]*)\}/);
   assert.ok(active,'active tab rule exists');
-  assert.match(active[1],/background:transparent!important/);
-  assert.match(css,/\.vigil-tab::after\{[^}]*height:var\(--vigil-tab-bar\)!important;border-radius:999px!important;[^}]*background:var\(--appearance-accent\)!important/);
+  assert.match(active[1],/background:transparent/);
+  assert.match(css,/\.vigil-tab::after\{[^}]*height:var\(--vigil-tab-bar\);border-radius:999px;[^}]*background:var\(--appearance-accent\)/);
   assert.ok(styleModules().includes('/src/styles/tabs.css'));
 });
 
 test('v1.7.1: 毛玻璃覆盖卡片、面板、菜单、对话框、阅读与写作稿纸',()=>{
-  const css=readStyles();
   // Every selector of every rule that applies the frosted-glass blur.
-  const plain=css.replace(/\/\*[\s\S]*?\*\//g,'');
-  const frosted=[...plain.matchAll(/([^{}]+)\{[^{}]*backdrop-filter:var\(--glass-panel-blur\)!important/g)].map(m=>m[1]).join(',');
+  const rules=plain(readStyles());
+  const frosted=[...rules.matchAll(/([^{}]+)\{[^{}]*backdrop-filter:var\(--glass-panel-blur\)/g)].map(m=>m[1]).join(',');
   for(const surface of ['.note-card','.filter-panel','.vintage-panel','.insight-panel','.unified-toolbar','.editor-outline-sidebar','.modal','.pagination-card'])
     assert.ok(frosted.includes(surface),`${surface} is frosted`);
-  assert.match(plain,/\.settings-window\{[^}]*backdrop-filter:var\(--glass-panel-blur\)/);
+  assert.match(rules,/\.settings-window\{[^}]*backdrop-filter:var\(--glass-panel-blur\)/);
   assert.doesNotMatch(readStyle('surfaces'),/\.settings-hub-panel/);
   // Papers are frosted through a ::before underlay, never on the element itself
   // (backdrop-filter would capture the position:fixed outline drawer).
   assert.match(frosted,/:is\(\.reading-paper,\.editor-paper\)::before/);
-  assert.match(plain,/:is\(\.reading-paper,\.editor-paper\)\{[^}]*backdrop-filter:none!important/);
-  assert.match(css,/prefers-reduced-transparency:reduce/);
-  assert.match(plain,/\.refined-editor \.unified-toolbar\{[^}]*backdrop-filter:none!important/,'工具栏不再阻断菜单的背景采样');
-  assert.match(plain,/\.refined-editor \.editor-dropdown-panel\{background-color:var\(--glass-menu-bg\)!important/);
-  assert.doesNotMatch(plain,/\.refined-editor \.editor-toolbar-slim\{background:color-mix|\.refined-editor \.editor-dropdown-panel\{background:color-mix/,'旧的重复玻璃背景不再出现');
+  assert.match(rules,/:is\(\.reading-paper,\.editor-paper\)\{[^}]*backdrop-filter:none/);
+  assert.match(readStyles(),/prefers-reduced-transparency:reduce/);
+  assert.match(rules,/\.refined-editor \.unified-toolbar\{[^}]*backdrop-filter:none/,'工具栏不再阻断菜单的背景采样');
+  assert.match(rules,/\.refined-editor \.editor-dropdown-panel\{background-color:var\(--glass-menu-bg\)/);
+  assert.doesNotMatch(rules,/\.refined-editor \.editor-toolbar-slim\{background:color-mix|\.refined-editor \.editor-dropdown-panel\{background:color-mix/,'旧的重复玻璃背景不再出现');
 });
 
 test('专注按钮在大纲按钮下方；日期与标签留在稿纸内；GitHub 文件提示移到写作窗口外',()=>{

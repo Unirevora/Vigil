@@ -6,7 +6,7 @@ import {formatBlockLine,formatBlockSelection,formatInlineSelection,formatInlineR
 import {editorView} from '../src/ui/views/editor.js';
 import {settingsView} from '../src/ui/views/settings.js';
 import {DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
-import {readStyles,styleModules} from './support/styles.js';
+import {readStyles,styleModules,plain} from './support/styles.js';
 
 const sample={
   editingId:null,draft:{title:'新手记',date:'2026-11-15',content:'# 主标题\n\n一些正文',tags:[],mood:''},
@@ -101,5 +101,5 @@ test('响应式细修样式在入口页面最后加载',()=>{
   assert.ok(styleModules().includes('/src/styles/editor.css'));
   assert.match(css,/@media ?\(max-width:680px\)/);
   assert.match(css,/reading-paper/);
-  assert.match(css,/glass-dock\{display:none!important\}/);
+  assert.match(plain(css),/glass-dock\{display:none\}/);
 });

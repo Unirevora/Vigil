@@ -3,32 +3,32 @@
   /* ---------------------------------------------------------------- unified tabs
      All notes / Calendar & almanac / Settings share the All-notes underline tabs:
      no background highlight in any state, only a thicker, rounded accent underline. */
-  .vigil-tabs{display:flex!important;align-items:stretch!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:6px!important;position:relative!important;top:auto!important;width:auto!important;max-width:100%!important;min-height:0!important;margin:0 0 23px!important;padding:0!important;border:0!important;border-bottom:1px solid var(--stroke)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}
+  .vigil-tabs{display:flex;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:6px;position:relative;top:auto;width:auto;max-width:100%;min-height:0;margin:0 0 23px;padding:0;border:0;border-bottom:1px solid var(--stroke);border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .vigil-tabs::-webkit-scrollbar{display:none}
-  .vigil-tabs .vigil-tab{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;position:relative!important;flex:none!important;width:auto!important;min-width:0!important;height:auto!important;min-height:49px!important;margin:0!important;padding:9px 16px 11px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;color:var(--muted)!important;font:550 14px/1.4 var(--font-body)!important;white-space:nowrap!important;cursor:pointer;transition:color .2s ease!important}
-  .vigil-tabs .vigil-tab svg{width:17px!important;height:17px!important}
-  .vigil-tabs .vigil-tab::after{content:""!important;position:absolute!important;left:12px!important;right:12px!important;bottom:-1px!important;top:auto!important;height:var(--vigil-tab-bar)!important;border-radius:999px!important;background:var(--appearance-accent)!important;opacity:0!important;transform:scaleX(.35)!important;transform-origin:center!important;transition:transform .38s var(--vigil-spring,cubic-bezier(.2,.9,.25,1.15)),opacity .2s ease!important;pointer-events:none!important;display:block!important}
-  .vigil-tabs .vigil-tab:hover{color:var(--ink)!important;background:transparent!important}
-  .vigil-tabs .vigil-tab:not(.active):not([aria-selected=true]):hover::after{opacity:.28!important;transform:scaleX(.6)!important}
-  .vigil-tabs .vigil-tab.active{color:var(--ink)!important;font-weight:650!important;background:transparent!important}
-  .vigil-tabs .vigil-tab[aria-selected=true]{color:var(--ink)!important;font-weight:650!important;background:transparent!important}
+  .vigil-tabs .vigil-tab{display:flex;align-items:center;justify-content:center;gap:9px;position:relative;flex:none;width:auto;min-width:0;height:auto;min-height:49px;margin:0;padding:9px 16px 11px;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;color:var(--muted);font:550 14px/1.4 var(--font-body);white-space:nowrap;cursor:pointer;transition:color .2s ease}
+  .vigil-tabs .vigil-tab svg{width:17px;height:17px}
+  .vigil-tabs .vigil-tab::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;top:auto;height:var(--vigil-tab-bar);border-radius:999px;background:var(--appearance-accent);opacity:0;transform:scaleX(.35);transform-origin:center;transition:transform .38s var(--vigil-spring,cubic-bezier(.2,.9,.25,1.15)),opacity .2s ease;pointer-events:none;display:block}
+  .vigil-tabs .vigil-tab:hover{color:var(--ink);background:transparent}
+  .vigil-tabs .vigil-tab:not(.active):not([aria-selected=true]):hover::after{opacity:.28;transform:scaleX(.6)}
+  .vigil-tabs .vigil-tab.active{color:var(--ink);font-weight:650;background:transparent}
+  .vigil-tabs .vigil-tab[aria-selected=true]{color:var(--ink);font-weight:650;background:transparent}
   /* Without JS the active tab draws its own bar; with JS one sliding indicator does
      (src/ui/tab-indicator.js animates it between tabs across re-renders). */
-  .vigil-tabs:not(.has-indicator) .vigil-tab.active::after{opacity:1!important;transform:scaleX(1)!important}
-  .vigil-tabs:not(.has-indicator) .vigil-tab[aria-selected=true]::after{opacity:1!important;transform:scaleX(1)!important}
+  .vigil-tabs:not(.has-indicator) .vigil-tab.active::after{opacity:1;transform:scaleX(1)}
+  .vigil-tabs:not(.has-indicator) .vigil-tab[aria-selected=true]::after{opacity:1;transform:scaleX(1)}
   .vigil-tabs{--vigil-tab-inset:12px}
-  .vigil-tabs .vigil-tab-indicator{position:absolute!important;left:0!important;bottom:0!important;height:var(--vigil-tab-bar)!important;width:0;border-radius:999px!important;background:var(--appearance-accent)!important;pointer-events:none!important;will-change:transform,width;z-index:1}
-  .vigil-tabs .vigil-tab:focus-visible{outline:2px solid var(--appearance-accent)!important;outline-offset:-5px!important;border-radius:12px!important}
+  .vigil-tabs .vigil-tab-indicator{position:absolute;left:0;bottom:0;height:var(--vigil-tab-bar);width:0;border-radius:999px;background:var(--appearance-accent);pointer-events:none;will-change:transform,width;z-index:1}
+  .vigil-tabs .vigil-tab:focus-visible{outline:2px solid var(--appearance-accent);}
   @media (max-width:900px){
-    .vigil-tabs{gap:0!important;--vigil-tab-inset:8px}
-    .vigil-tabs .vigil-tab{flex:1 1 0!important;gap:6px!important;padding:9px 8px 11px!important;font-size:12px!important}
-    .vigil-tabs .vigil-tab::after{left:8px!important;right:8px!important}
+    .vigil-tabs{gap:0;--vigil-tab-inset:8px}
+    .vigil-tabs .vigil-tab{flex:1 1 0;gap:6px;padding:9px 8px 11px;font-size:12px}
+    .vigil-tabs .vigil-tab::after{left:8px;right:8px}
   }
   @media (max-width:480px){
-    .vigil-tabs .vigil-tab{font-size:11px!important}
+    .vigil-tabs .vigil-tab{font-size:11px}
   }
   @media (prefers-reduced-motion:reduce){
-    .vigil-tabs .vigil-tab{transition:none!important}
-    .vigil-tabs .vigil-tab::after{transition:none!important}
+    .vigil-tabs .vigil-tab{transition:none}
+    .vigil-tabs .vigil-tab::after{transition:none}
   }
 }

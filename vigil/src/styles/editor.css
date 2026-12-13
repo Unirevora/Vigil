@@ -1,584 +1,612 @@
 /* Editor: properties row, toolbar, live Markdown, outline column. */
-.tool-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:12px;font-weight:600}
-.tag-option{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.tool-button:hover:not(:disabled){border-color:var(--accent)}
-.tool-button{height:33px;width:33px;min-height:33px;border:0;background:transparent;padding:6px;color:var(--ink-2)}
-.tool-button:hover{background:var(--surface-soft)}
-.tag-option{border:0;background:transparent;padding:5px 10px;min-height:30px;color:var(--muted);font-size:11px;font-weight:500}
-.tag-option.active{color:var(--accent);background:var(--accent-soft)}
-.editor-meta-line input{min-width:0;border:1px solid var(--stroke-2);border-radius:10px;padding:10px 12px;outline:none}
-.editor-meta-line select{min-width:0;border:1px solid var(--stroke-2);border-radius:10px;padding:10px 12px;outline:none}
-.tag-label input{min-width:0;width:100%;outline:none}
-.editor-meta-line input:focus{border-color:var(--accent)}
-.tag-label input:focus{border-color:var(--accent)}
-.editor-paper{border:1px solid var(--stroke)}
-.editor-meta-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.editor-meta-line label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
-.editor-meta-line input{width:150px;height:39px}
-.editor-meta-line select{width:116px;height:39px;cursor:pointer}
-.editor-title{border:0;outline:0;width:100%;font:34px/1.5 var(--title-font);padding:20px 0 9px;background:transparent}
-.tag-label{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);padding:0 0 20px}
-.tag-label input{max-width:430px;border:0;padding:8px 12px;border-radius:10px;font-size:12px}
-.format-tools{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
-.toolbar-separator{height:18px;width:1px;background:var(--stroke-2);margin:0 5px}
-.editor-foot{border-top:1px solid var(--stroke);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
-.tool-button{border-radius:10px}
-.tag-option{border-radius:10px}
-/* Writer stationery with live preview, no DOM editing tricks. */
-.editor-paper{padding:24px 27px 19px;position:relative}
-.editor-paper::before{content:"";position:absolute;inset:9px;border:1px solid rgba(158,122,72,.22);border-radius:10px;pointer-events:none}
-.editor-title{font-family:var(--font-display)}
-.editor-meta-line input{background:var(--surface);border-color:var(--stroke)}
-.editor-meta-line select{background:var(--surface);border-color:var(--stroke)}
-.tag-label input{background:var(--surface);border-color:var(--stroke)}
-.composer-page .editor-paper{max-width:none}
-.editor-foot{padding-top:16px}
-#previewStatus{min-width:0}
-@media (max-width:390px){
-  .tool-button{height:30px;width:30px;min-height:30px}
-  .toolbar-separator{margin:0 2px}
-  .editor-foot{flex-wrap:wrap;gap:5px}
-}
-/* Keep the formatting toolbar on one line on narrow screens. */
-@media (max-width:660px){
-  .composer-page .format-tools{flex-wrap:nowrap;gap:1px;min-width:0}
-  .composer-page .tool-button{width:29px;height:29px;min-height:29px;flex:0 0 29px;padding:5px}
-  .composer-page .tag-label{gap:7px;min-width:0}
-  .composer-page .tag-label>span{white-space:nowrap;flex:none}
-  .composer-page .tag-label>svg{flex:none}
-  .composer-page .tag-label input{flex:1;min-width:0;width:auto}
-}
-@media (max-width:360px){
-  .composer-page .tool-button{width:26px;height:28px;min-height:28px;flex-basis:26px}
-  .composer-page .toolbar-separator{margin:0 1px}
-}
-@media (max-width:660px){
-  .editor-paper{padding:17px 17px 14px}
-  .editor-title{font-size:28px}
-  .editor-meta-line{gap:9px}
-  .editor-meta-line input{width:145px}
-  .editor-meta-line select{width:107px}
-}
-.tag-option.active{border-radius:7px}
-.editor-paper{background-blend-mode:soft-light}
-.editor-title{font-size:37px}
-:root[data-theme=night] .editor-paper{background-color:var(--surface)}
-.tool-button{transition:transform .24s var(--vigil-ease),
-    background-color .22s ease,border-color .24s ease,color .2s ease,
-    box-shadow .35s var(--vigil-ease)}
-.tag-option{transition:transform .46s var(--vigil-spring),
-    background-color .22s ease,border-color .24s ease,color .2s ease,
-    box-shadow .35s var(--vigil-ease)}
-.tool-button:hover:not(:disabled){transform:translateY(-1px)}
-.tool-button:active:not(:disabled){transform:translateY(0) scale(.96)}
-@media (prefers-reduced-motion:reduce){
-  .tool-button{animation:none!important;transition:none!important;transform:none!important}
-}
-.tag-label svg{color:var(--appearance-accent)!important}
-.unified-toolbar .editor-mode-option.active{background:var(--user-primary-bg,var(--green));color:var(--appearance-contrast);border-color:var(--user-primary-bg,var(--green))}
-.editor-title{color:var(--ink)}
-.editor-mode-option.active svg{color:var(--appearance-contrast)!important}
-.editor-mode-option.active span{color:var(--appearance-contrast)!important}
-/* VIGIL 1.4.2 — one sheet, three editorial modes. */
-.unified-composer-page{max-width:1320px;margin-inline:auto}
-.unified-paper{max-width:none;padding:26px 29px 20px}
-.unified-toolbar{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin:18px 0 0;padding:9px 11px;background:rgba(154,126,91,.075);border:1px solid var(--stroke);border-radius:10px}
-.unified-toolbar .format-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
-.unified-toolbar .tool-button{flex:0 0 auto;width:32px;height:33px;padding:6px}
-.editor-mode-switch{display:flex;align-items:stretch;gap:3px;padding:4px;background:var(--surface-soft);border:1px solid var(--stroke);border-radius:10px}
-.editor-mode-option{min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;color:var(--ink-2);background:transparent;border:1px solid transparent;border-radius:7px;font:12px var(--font-body);white-space:nowrap;transition:transform .24s var(--vigil-ease),background-color .24s var(--vigil-ease),color .24s var(--vigil-ease)}
-.editor-mode-option svg{width:15px;height:15px}
-.editor-mode-option:hover:not(.active){background:var(--surface);transform:translateY(-1px)}
-.editor-mode-option.active{box-shadow:0 2px 5px rgba(38,50,37,.12)}
-.unified-manuscript{position:relative;min-width:0;overflow:hidden;margin-top:10px;border:1px solid var(--stroke-2);border-radius:12px;background:linear-gradient(140deg,rgba(255,251,240,.8),rgba(249,241,226,.65))}
-.unified-edit-host{width:100%}
-.unified-edit-host .CodeMirror{background:transparent;color:var(--ink);font:var(--prose-size)/var(--prose-leading) var(--font-body);letter-spacing:var(--prose-spacing)}
-.unified-edit-host .CodeMirror-scroll{overflow-x:hidden!important}
-.unified-edit-host .CodeMirror-line{padding:0 5px;border:0;min-height:1.7em}
-.unified-edit-host .CodeMirror-cursor{border-left:2px solid var(--appearance-accent)}
-.unified-edit-host .CodeMirror-selected{background:color-mix(in srgb,var(--appearance-accent) 17%,transparent)}
-.unified-edit-host .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--appearance-accent) 18%,transparent)}
-.unified-edit-host .CodeMirror-activeline-background{background:rgba(129,106,77,.025)}
-.unified-edit-host .CodeMirror-vscrollbar{scrollbar-color:var(--stroke-2) transparent}
-.unified-edit-host .cm-header{color:var(--ink);font-weight:600}
-.unified-edit-host .cm-formatting{color:var(--appearance-accent)}
-.unified-edit-host .cm-strong{font-weight:700}
-.unified-edit-host .cm-em{font-style:italic}
-.unified-edit-host .cm-link{color:var(--appearance-accent)}
-.unified-edit-host .cm-comment{color:var(--muted)}
-.unified-edit-host .cm-live-heading{color:var(--ink)}
-.unified-edit-host .cm-live-h1{font:clamp(27px,3vw,37px)/1.55 var(--font-display)}
-.unified-edit-host .cm-live-h2{font:clamp(23px,2.6vw,31px)/1.6 var(--font-display)}
-.unified-edit-host .cm-live-h3{font:23px/1.6 var(--font-display)}
-.unified-edit-host .cm-live-h4{font-weight:700}
-.unified-edit-host .cm-live-h5{font-weight:700}
-.unified-edit-host .cm-live-h6{font-weight:700}
-.unified-edit-host .cm-live-quote{color:var(--muted);border-left:2px solid var(--appearance-accent);padding-left:12px}
-.unified-edit-host .cm-live-list{padding-left:9px}
-.unified-edit-host .cm-live-bold{font-weight:700}
-.unified-edit-host .cm-live-italic{font-style:italic}
-.unified-edit-host .cm-live-strike{text-decoration:line-through}
-.unified-edit-host .cm-live-code{font:15px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(154,125,93,.11);padding:2px 4px;border-radius:4px}
-.unified-edit-host .cm-live-link{color:var(--appearance-accent);text-decoration:underline;text-underline-offset:3px}
-.unified-edit-host .cm-live-codeblock{background:rgba(125,123,101,.065);font-family:ui-monospace,Consolas,monospace;font-size:14px}
-.unified-edit-host .cm-live-fence{color:var(--muted);background:rgba(125,123,101,.065)}
-.unified-edit-host .cm-live-active-line{background:rgba(166,139,105,.07)}
-.unified-edit-host .cm-math-inline{display:inline-flex;vertical-align:middle;max-width:100%;cursor:text;padding:1px 5px;margin:0 3px;border-radius:5px;background:rgba(170,144,108,.08)}
-.unified-edit-host .cm-math-display{display:block;max-width:calc(100% - 10px);margin:9px 0;padding:14px 9px;border-left:3px solid var(--appearance-accent);border-radius:4px;background:rgba(166,137,94,.075);cursor:text;overflow-x:auto;text-align:center}
-.unified-reader[hidden]{display:none!important}
-.unified-edit-host .CodeMirror[hidden]{display:none!important}
-.unified-reader h1{font-family:var(--font-display)}
-.unified-reader h2{font-family:var(--font-display)}
-.unified-reader h3{font-family:var(--font-display)}
-.unified-reader:empty::before{content:'这一页还是空白的';color:var(--muted)}
-:root[data-theme="night"] .unified-manuscript{background:var(--paper-light)}
-:root[data-theme="night"] .unified-toolbar{background:rgba(168,164,126,.06)}
-:root[data-theme="night"] .editor-mode-switch{background:var(--surface-soft)}
-:root[data-theme="night"] .cm-math-inline{background:rgba(213,198,166,.1)}
-@media (max-width:640px){
-  .unified-paper{padding:16px 11px 14px}
-  .unified-toolbar{padding:8px 5px}
-  .unified-toolbar .tool-button{width:29px;height:30px;min-width:0;padding:5px}
-  .unified-toolbar .format-tools{gap:2px;flex-wrap:wrap}
-  .editor-mode-switch{width:100%;margin:0}
-  .editor-mode-option{flex:1;padding:8px 6px;min-height:36px}
-  .editor-mode-option svg{width:14px;height:14px}
-  .editor-mode-option span{font-size:11px}
-}
-@media (prefers-reduced-motion:reduce){
-  .editor-mode-option{transition:none!important}
-}
-.cm-table-widget{display:block;max-width:100%;margin:10px 0;padding:7px 12px;overflow:auto;border-left:3px solid var(--appearance-accent);border-radius:6px;background:rgba(161,140,106,.07);cursor:text}
-.cm-table-widget table{border-collapse:collapse;width:100%;font-size:14px}
-.cm-table-widget td{border:1px solid var(--stroke-2);padding:6px 10px;text-align:left}
-.cm-table-widget th{border:1px solid var(--stroke-2);padding:6px 10px;text-align:left}
-.cm-live-task{accent-color:var(--appearance-accent);width:16px;height:16px;cursor:pointer;margin:0 9px 0 2px;vertical-align:middle}
-.editor-searchbar[hidden]{display:none!important}
-.editor-searchbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;border:1px solid var(--stroke);border-radius:var(--radius-md,14px);background:var(--surface-soft);color:var(--appearance-accent);flex-wrap:wrap}
-.editor-searchbar svg{width:16px;height:16px}
-.editor-searchbar input{flex:1;min-width:110px;min-height:34px;padding:6px 11px;border:1px solid var(--stroke);border-radius:8px;background:var(--surface);color:var(--ink)}
-.editor-searchbar .btn{flex:none;min-height:32px;height:32px;padding:0 12px}
-.editor-searchbar .icon-button{flex:none;width:32px;height:32px;min-width:32px;min-height:32px;padding:6px;border-radius:8px}
-@media (max-width:640px){
-  .editor-searchbar{gap:5px}
-  .editor-searchbar input{flex:1 1 calc(50% - 35px)}
-  .editor-searchbar .btn{min-width:0;padding:5px 8px}
-}
-@media (prefers-reduced-motion:reduce){
-  .unified-composer-page *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0ms!important;scroll-behavior:auto!important}
-  .unified-composer-page *::before{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0ms!important;scroll-behavior:auto!important}
-  .unified-composer-page *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0ms!important;scroll-behavior:auto!important}
-}
-.editor-paper{border-radius:22px!important;box-shadow:var(--shadow)!important;border-color:var(--stroke)!important}
-.editor-paper{background:var(--surface)!important}
-.editor-paper::before{display:none!important}
-/* Editor: a single clean manuscript, not stacked paper containers. */
-.refined-editor{margin-inline:auto}
-.editor-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:0 3px;min-height:44px}
-.editor-return{font-size:13px;color:var(--ink-2);padding:8px 2px}
-.editor-document-type{flex:1;text-align:left;padding-left:10px;font-size:12px;color:var(--muted);white-space:nowrap}
-.editor-main-actions{display:flex;align-items:center;gap:13px}
-.draft-status{font-size:11px;color:var(--muted);white-space:nowrap}
-.refined-editor .editor-paper{background:var(--surface)!important}
-.refined-editor .editor-title{display:block;font:500 clamp(30px,3.4vw,44px)/1.3 var(--font-display);width:100%;background:transparent;border:0;outline:0;padding:7px 0 12px;color:var(--ink)}
-.refined-editor .editor-title::placeholder{color:var(--muted);opacity:.56}
-.editor-properties{padding:2px 0 18px;border-bottom:1px solid var(--stroke)}
-.editor-properties summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);width:100%;min-height:29px;user-select:none}
-.editor-properties summary::-webkit-details-marker{display:none}
-.editor-properties summary svg{width:15px;height:15px;color:var(--muted)}
-.editor-properties summary svg:last-child{width:13px;margin-left:auto;transform:rotate(90deg);transition:transform .25s}
-.editor-properties[open] summary svg:last-child{transform:rotate(-90deg)}
-.editor-prop-summary{flex:1;font-size:11px;color:var(--muted);opacity:.84}
-.editor-properties .editor-meta-line{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:16px 0 3px}
-.editor-properties .editor-meta-line label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
-.editor-properties .editor-meta-line .tag-label{flex:1;min-width:180px;padding:0}
-.editor-properties input{background:var(--surface-soft);border:1px solid var(--stroke);border-radius:9px;height:38px;padding:6px 10px;color:var(--ink)}
-.editor-properties select{background:var(--surface-soft);border:1px solid var(--stroke);border-radius:9px;height:38px;padding:6px 10px;color:var(--ink)}
-.editor-properties .tag-label input{max-width:none;flex:1;min-width:0}
-.refined-editor .unified-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--stroke);margin:14px 0 0;backdrop-filter:blur(9px)}
-.refined-editor .format-tools{display:flex;align-items:center;gap:1px;min-width:0;flex-wrap:nowrap}
-.refined-editor .tool-button{display:grid;place-items:center;font-size:13px;background:transparent}
-.refined-editor .editor-mode-switch{display:flex;align-items:center;background:var(--surface-soft);border:0}
-.refined-editor .editor-mode-option{gap:5px}
-.refined-editor .editor-mode-option.active{background:var(--user-primary-bg,var(--green));color:var(--appearance-contrast)}
-.refined-editor .editor-mode-option svg{width:14px;height:14px}
-.refined-editor .unified-manuscript{margin:10px 0 0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible}
-.refined-editor .unified-edit-host .CodeMirror-lines{padding:max(12px,var(--cursor-space,0px)) 0 max(24px,var(--cursor-space,0px))}
-.refined-editor .unified-edit-host .CodeMirror-scroll{overflow-x:hidden!important}
-.refined-editor .unified-edit-host .CodeMirror-line{padding:0 6px;line-height:var(--prose-leading);min-height:1.6em;line-break:strict}
-/* Hide the HOST too: the old CodeMirror wrapper alone was hidden, while
- * its parent still reserved 510px and pushed Reading content far down. */
-#editorUnifiedPane[data-mode="reading"] .unified-edit-host{display:none!important;min-height:0!important;height:0!important}
-#editorUnifiedPane[data-mode="reading"] .unified-reader{display:block!important}
-.refined-editor .unified-reader{padding:12px 6px 24px}
-/* Brush-to-paper quietude: chrome gently recedes while actively typing, restoring instantly on pointer/focus. */
-.refined-editor :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){transition:opacity .42s var(--vigil-ease)}
-.refined-editor.is-typing :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){opacity:.44}
-.refined-editor.is-typing :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot):is(:hover,:focus-within){opacity:1}
-.refined-editor .editor-foot{margin-top:0;border-top:1px solid var(--stroke)}
-.refined-editor .editor-foot span:last-child{font-size:10px}
-/* Key difference: active source markers and the rendered styling coexist. */
-.refined-editor .cm-live-syntax{font-size:.84em!important;font-family:ui-monospace,Consolas,monospace;color:var(--appearance-accent)!important;opacity:.67;letter-spacing:0}
-.refined-editor .cm-live-bold{font-weight:750!important;color:var(--ink)!important}
-.refined-editor .cm-live-italic{font-style:italic!important}
-.refined-editor .cm-live-strike{text-decoration:line-through!important;opacity:.69}
-.refined-editor .cm-live-code{font-family:ui-monospace,Consolas,monospace!important;background:var(--surface-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stroke-2) 68%,transparent);border-radius:4px;padding:0 4px}
-.refined-editor .cm-live-link{color:var(--appearance-accent)!important;text-decoration:underline;text-underline-offset:3px}
-.refined-editor .cm-live-heading.cm-live-h1{font:clamp(27px,2.7vw,36px)/1.5 var(--font-display)!important}
-.refined-editor .cm-live-heading.cm-live-h2{font:clamp(23px,2.3vw,29px)/1.55 var(--font-display)!important}
-.refined-editor .cm-live-heading.cm-live-h3{font:21px/1.65 var(--font-display)!important}
-.refined-editor .cm-live-heading.cm-live-h4{font-weight:650!important}
-.refined-editor .cm-live-heading.cm-live-h5{font-weight:650!important}
-.refined-editor .cm-live-heading.cm-live-h6{font-weight:650!important}
-.refined-editor .cm-live-quote{padding-left:11px;color:var(--ink-2)}
-.refined-editor .cm-live-list{padding-left:0}
-.refined-editor .cm-rendered-marker{display:inline-block;color:var(--muted);font-size:15px;min-width:17px}
-.refined-editor .cm-live-math-source{color:var(--appearance-accent)!important;font:13px/1.8 ui-monospace,Consolas,monospace;background:var(--surface-soft);border-radius:5px;padding:2px 4px}
-.refined-editor .cm-math-active-inline{vertical-align:middle;display:inline-flex;align-items:center;background:var(--surface-soft);border:1px solid var(--stroke);border-radius:7px;color:var(--ink);margin:0 4px 0 8px;padding:2px 8px;font-size:.92em;pointer-events:none}
-.refined-editor .cm-active-block-preview{margin:10px 0 14px 0;opacity:.95}
-.refined-editor .cm-rendered-block{background:var(--surface-soft);padding:10px;border-radius:10px;max-width:100%;overflow-x:auto;line-height:1.5}
-.refined-editor .cm-rendered-block p{margin:0}
-.refined-editor .cm-rendered-block pre{margin:0}
-.refined-editor .cm-code-widget{background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:var(--radius-sm,10px);padding:10px 14px;overflow-x:auto}
-.refined-editor .cm-table-widget{background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:var(--radius-sm,10px);padding:10px 14px;overflow-x:auto}
-.refined-editor .cm-table-widget th{background:color-mix(in srgb,var(--surface-soft) 82%,var(--appearance-accent-soft));font-weight:600}
-.refined-editor .cm-code-widget pre{margin:0}
-.refined-editor .cm-table-widget table{margin:0}
-.refined-editor .cm-math-display{background:var(--surface-soft);border-left:2px solid var(--appearance-accent);border-radius:7px;margin:6px 0;padding:12px}
-/* Night: stable manuscript and readable controls. */
-:root[data-theme=night] .refined-editor .editor-paper{background:var(--surface)!important}
-:root[data-theme=night] .refined-editor .unified-toolbar{background:color-mix(in srgb,var(--surface) 96%,transparent)}
-:root[data-theme=night] .refined-editor .cm-live-math-source{color:var(--appearance-accent)!important}
-@media (max-width:1000px){
-  .refined-editor{max-width:100%}
-  .refined-editor .editor-paper{padding:26px 25px 17px}
-  .refined-editor .unified-toolbar{gap:7px}
-}
-@media (max-width:700px){
-  .refined-editor .editor-paper{padding:20px 16px 15px}
-  .editor-topline{gap:7px;margin-bottom:10px}
-  .editor-document-type{display:none}
-  .editor-main-actions{gap:8px}
-  .draft-status{font-size:10px;max-width:122px;overflow:hidden;text-overflow:ellipsis}
-  .refined-editor .editor-title{font-size:30px}
-  .refined-editor .unified-toolbar{top:6px;flex-wrap:wrap;padding:6px;gap:8px}
-  .refined-editor .format-tools{width:100%;justify-content:space-around;gap:0}
-  .refined-editor .editor-mode-switch{width:100%;justify-content:space-between}
-  .refined-editor .editor-mode-option{flex:1;justify-content:center}
-  .refined-editor .editor-foot span:last-child{display:none}
-  .editor-properties .editor-meta-line{gap:10px}
-  .editor-properties .editor-meta-line .tag-label{flex-basis:100%}
-}
-@media (max-width:370px){
-  .refined-editor .editor-paper{padding:17px 12px}
-  .refined-editor .tool-button{width:29px;height:30px;min-height:30px;padding:5px}
-  .refined-editor .tool-button svg{width:15px;height:15px}
-  .editor-topline .btn{padding-inline:11px}
+@layer base{
+  .tool-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:12px;font-weight:600}
+  .tag-option{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+  .tool-button:hover:not(:disabled){border-color:var(--accent)}
+  .tool-button{height:33px;width:33px;min-height:33px;border:0;background:transparent;padding:6px;color:var(--ink-2)}
+  .tool-button:hover{background:var(--surface-soft)}
+  .tag-option{border:0;background:transparent;padding:5px 10px;min-height:30px;color:var(--muted);font-size:11px;font-weight:500}
+  .tag-option.active{color:var(--accent);background:var(--accent-soft)}
+  .editor-meta-line input{min-width:0;border:1px solid var(--stroke-2);border-radius:10px;padding:10px 12px;outline:none}
+  .editor-meta-line select{min-width:0;border:1px solid var(--stroke-2);border-radius:10px;padding:10px 12px;outline:none}
+  .tag-label input{min-width:0;width:100%;outline:none}
+  .editor-meta-line input:focus{border-color:var(--accent)}
+  .tag-label input:focus{border-color:var(--accent)}
+  .editor-paper{border:1px solid var(--stroke)}
+  .editor-meta-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .editor-meta-line label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+  .editor-meta-line input{width:150px;height:39px}
+  .editor-meta-line select{width:116px;height:39px;cursor:pointer}
+  .editor-title{border:0;outline:0;width:100%;font:34px/1.5 var(--title-font);padding:20px 0 9px;background:transparent}
+  .tag-label{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);padding:0 0 20px}
+  .tag-label input{max-width:430px;border:0;padding:8px 12px;border-radius:10px;font-size:12px}
+  .format-tools{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+  .toolbar-separator{height:18px;width:1px;background:var(--stroke-2);margin:0 5px}
+  .editor-foot{border-top:1px solid var(--stroke);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .tool-button{border-radius:10px}
+  .tag-option{border-radius:10px}
+  /* Writer stationery with live preview, no DOM editing tricks. */
+  .editor-paper{padding:24px 27px 19px;position:relative}
+  .editor-paper::before{content:"";position:absolute;inset:9px;border:1px solid rgba(158,122,72,.22);border-radius:10px;pointer-events:none}
+  .editor-title{font-family:var(--font-display)}
+  .editor-meta-line input{background:var(--surface);border-color:var(--stroke)}
+  .editor-meta-line select{background:var(--surface);border-color:var(--stroke)}
+  .tag-label input{background:var(--surface);border-color:var(--stroke)}
+  .composer-page .editor-paper{max-width:none}
+  .editor-foot{padding-top:16px}
+  #previewStatus{min-width:0}
+  @media (max-width:390px){
+    .tool-button{height:30px;width:30px;min-height:30px}
+    .toolbar-separator{margin:0 2px}
+    .editor-foot{flex-wrap:wrap;gap:5px}
+  }
+  /* Keep the formatting toolbar on one line on narrow screens. */
+  @media (max-width:660px){
+    .composer-page .format-tools{flex-wrap:nowrap;gap:1px;min-width:0}
+    .composer-page .tool-button{width:29px;height:29px;min-height:29px;flex:0 0 29px;padding:5px}
+    .composer-page .tag-label{gap:7px;min-width:0}
+    .composer-page .tag-label>span{white-space:nowrap;flex:none}
+    .composer-page .tag-label>svg{flex:none}
+    .composer-page .tag-label input{flex:1;min-width:0;width:auto}
+  }
+  @media (max-width:360px){
+    .composer-page .tool-button{width:26px;height:28px;min-height:28px;flex-basis:26px}
+    .composer-page .toolbar-separator{margin:0 1px}
+  }
+  @media (max-width:660px){
+    .editor-paper{padding:17px 17px 14px}
 
-}
-@media (prefers-reduced-motion:reduce){
-  .refined-editor *{transition:none!important;animation:none!important}
-}
-.refined-editor .cm-live-list .cm-variable-2{color:var(--ink-2)!important}
-.refined-editor .cm-live-list .cm-link{color:var(--ink-2)!important}
-.refined-editor .editor-toolbar-slim{gap:14px;padding:8px 10px;align-items:center}
-.refined-editor .editor-tool-groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.refined-editor .editor-tool-cluster{display:flex;align-items:center}
-.refined-editor .text-tool-button{height:36px;min-height:36px;padding:0 10px;border-radius:10px}
-.refined-editor .text-tool-button{display:flex;align-items:center;gap:8px;width:auto;min-width:78px;justify-content:center}
-.refined-editor .text-tool-button span{white-space:nowrap}
-.refined-editor .editor-dropdown-menu summary{list-style:none}
-.refined-editor .editor-dropdown-menu summary::-webkit-details-marker{display:none}
-.refined-editor .editor-dropdown-panel{display:grid;gap:4px}
-.refined-editor .editor-menu-item{justify-items:start}
-.refined-editor .editor-menu-item strong{font-size:13px;font-weight:650}
-.refined-editor .editor-menu-item small{font-size:11px;color:var(--muted)}
-.refined-editor .editor-manuscript-main{min-width:0}
-@media (max-width:700px){
-  .refined-editor .editor-toolbar-slim{padding:8px;gap:10px}
-  .refined-editor .editor-tool-groups{width:100%;gap:6px}
-  .refined-editor .editor-tool-cluster{flex-wrap:wrap}
-  .refined-editor .text-tool-button{min-width:70px;padding-inline:8px}
-  .refined-editor .editor-dropdown-panel{left:auto;right:0}
-}
-/* (controls) kept in this module: it must cascade after the rule it refines above. */
-input:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3px}
-/* (controls) kept in this module: it must cascade after the rule it refines above. */
-select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3px}
-/* Editor: universal actions up front, specialized format choices in menus. */
-.refined-editor{max-width:min(1170px,100%)}
-.refined-editor .editor-paper{padding:28px 36px 17px;border:1px solid var(--stroke)!important;border-radius:var(--radius-lg,20px)!important;box-shadow:var(--vigil-soft-shadow)!important}
-.refined-editor .editor-title{padding-bottom:10px}
-.refined-editor .editor-properties{padding-bottom:12px}
-.refined-editor .unified-toolbar{position:sticky;top:10px;z-index:12;gap:10px;margin-top:13px;padding:7px 8px;border-radius:13px;background:color-mix(in srgb,var(--surface) 97%,transparent);box-shadow:0 5px 20px rgba(20,48,40,.045)}
-.refined-editor .format-tools.editor-tool-groups{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.refined-editor .editor-tool-cluster{gap:2px}
-.refined-editor .tool-button{width:36px;height:36px;min-height:36px;padding:8px;border:1px solid transparent;border-radius:9px;color:var(--ink-2)}
-.refined-editor .tool-button svg{width:18px;height:18px}
-.refined-editor .tool-button:hover{background:var(--surface-soft)!important;color:var(--ink);border-color:var(--stroke)}
-.refined-editor .tool-button:focus-visible{background:var(--surface-soft)!important;color:var(--ink);border-color:var(--stroke)}
-.refined-editor .toolbar-separator{background:var(--stroke);height:18px;margin:0 3px}
-.refined-editor .editor-dropdown-menu{position:relative;flex:0 0 auto}
-.refined-editor .editor-dropdown-menu summary{width:auto;min-width:83px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{width:12px;height:12px;opacity:.65;transition:transform .26s var(--vigil-ease)}
-.refined-editor .editor-dropdown-menu[open] summary{color:var(--appearance-accent);background:var(--surface-soft);border-color:var(--stroke)}
-.refined-editor .editor-dropdown-menu[open] summary>.editor-menu-chevron{transform:rotate(180deg)}
-.refined-editor .editor-dropdown-menu[open] .editor-dropdown-panel{animation:editor-menu-reveal .2s var(--vigil-ease)}
-@keyframes editor-menu-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.refined-editor .text-tool-button span{font-size:12px;letter-spacing:.02em;font-weight:600}
-.refined-editor .editor-dropdown-panel{position:absolute;top:calc(100% + 9px);left:0;z-index:50;width:245px;min-width:0;max-height:min(390px,70vh);overflow-y:auto;padding:7px;border:1px solid var(--stroke);border-radius:14px;box-shadow:0 16px 40px rgba(20,44,36,.14)}
-.refined-editor .editor-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-radius:9px;padding:7px 10px;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
-.refined-editor .editor-menu-item:hover{background:var(--surface-soft)}
-.refined-editor .editor-menu-item:focus-visible{background:var(--surface-soft)}
-.refined-editor .editor-menu-symbol{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid var(--stroke);background:var(--surface-soft);border-radius:8px;color:var(--ink-2)}
-.refined-editor .editor-menu-symbol svg{width:16px;height:16px}
-.refined-editor .editor-menu-monogram{font:600 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
-.refined-editor .editor-menu-copy{display:grid;gap:1px;min-width:0}
-.refined-editor .editor-menu-copy strong{font-size:12px;line-height:1.4}
-.refined-editor .editor-menu-copy small{font-size:10px;color:var(--muted);line-height:1.4}
-.refined-editor .editor-mode-switch{gap:2px;border-radius:10px;padding:3px;flex:none}
-.refined-editor .editor-mode-option{border-radius:8px;min-height:33px;padding:6px 10px;font-size:11px}
-.refined-editor .editor-mode-option.active{box-shadow:0 1px 5px rgba(25,48,43,.08)}
-.refined-editor .unified-reader > :last-child{margin-bottom:0!important}
-.refined-editor .editor-foot{padding-top:9px;justify-content:flex-end}
-@media (max-width:900px){
-  .refined-editor .unified-toolbar{top:auto;position:relative;z-index:14}
-  .refined-editor .editor-paper{padding:24px 25px 17px}
-}
-@media (max-width:680px){
-  .refined-editor .editor-topline{min-height:40px;margin-bottom:10px;gap:6px;flex-wrap:wrap}
-  .refined-editor .editor-return{font-size:12px}
-  .refined-editor .editor-main-actions{gap:8px;margin-left:auto}
-  .refined-editor .draft-status{font-size:10px;max-width:98px;overflow:hidden;text-overflow:ellipsis}
-  .refined-editor .editor-main-actions .btn{min-height:39px;padding:7px 12px;font-size:11px}
-  .refined-editor .editor-paper{padding:19px 16px 15px;border-radius:15px!important}
-  .refined-editor .editor-title{font-size:30px;padding:3px 0 9px}
-  .refined-editor .editor-properties{padding-bottom:10px}
-  .refined-editor .editor-prop-summary{font-size:10px}
+    .editor-meta-line{gap:9px}
+    .editor-meta-line input{width:145px}
+    .editor-meta-line select{width:107px}
+  }
+  .tag-option.active{border-radius:7px}
+  .editor-paper{background-blend-mode:soft-light}
+  .editor-title{font-size:37px}
+  :root[data-theme=night] .editor-paper{background-color:var(--surface)}
+  .tool-button{transition:transform .24s var(--vigil-ease),
+      background-color .22s ease,border-color .24s ease,color .2s ease,
+      box-shadow .35s var(--vigil-ease)}
+  .tag-option{transition:transform .46s var(--vigil-spring),
+      background-color .22s ease,border-color .24s ease,color .2s ease,
+      box-shadow .35s var(--vigil-ease)}
+  .tool-button:hover:not(:disabled){transform:translateY(-1px)}
+  .tool-button:active:not(:disabled){transform:translateY(0) scale(.96)}
 
+  .unified-toolbar .editor-mode-option.active{background:var(--user-primary-bg,var(--green));color:var(--appearance-contrast);border-color:var(--user-primary-bg,var(--green))}
+  .editor-title{color:var(--ink)}
 
+  /* VIGIL 1.4.2 — one sheet, three editorial modes. */
+  .unified-composer-page{max-width:1320px;margin-inline:auto}
+  .unified-paper{max-width:none;padding:26px 29px 20px}
+  .unified-toolbar{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap;margin:18px 0 0;padding:9px 11px;background:rgba(154,126,91,.075);border:1px solid var(--stroke);border-radius:10px}
+  .unified-toolbar .format-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+  .unified-toolbar .tool-button{flex:0 0 auto;width:32px;height:33px;padding:6px}
+  .editor-mode-switch{display:flex;align-items:stretch;gap:3px;padding:4px;background:var(--surface-soft);border:1px solid var(--stroke);border-radius:10px}
+  .editor-mode-option{min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;color:var(--ink-2);background:transparent;border:1px solid transparent;border-radius:7px;font:12px var(--font-body);white-space:nowrap;transition:transform .24s var(--vigil-ease),background-color .24s var(--vigil-ease),color .24s var(--vigil-ease)}
+  .editor-mode-option svg{width:15px;height:15px}
+  .editor-mode-option:hover:not(.active){background:var(--surface);transform:translateY(-1px)}
+  .editor-mode-option.active{box-shadow:0 2px 5px rgba(38,50,37,.12)}
+  .unified-manuscript{position:relative;min-width:0;overflow:hidden;margin-top:10px;border:1px solid var(--stroke-2);border-radius:12px;background:linear-gradient(140deg,rgba(255,251,240,.8),rgba(249,241,226,.65))}
+  .unified-edit-host{width:100%}
+  .unified-edit-host .CodeMirror{background:transparent;color:var(--ink);font:var(--prose-size)/var(--prose-leading) var(--font-body);letter-spacing:var(--prose-spacing)}
+
+  .unified-edit-host .CodeMirror-line{padding:0 5px;border:0;min-height:1.7em}
+  .unified-edit-host .CodeMirror-cursor{border-left:2px solid var(--appearance-accent)}
+  .unified-edit-host .CodeMirror-selected{background:color-mix(in srgb,var(--appearance-accent) 17%,transparent)}
+  .unified-edit-host .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--appearance-accent) 18%,transparent)}
+  .unified-edit-host .CodeMirror-activeline-background{background:rgba(129,106,77,.025)}
+  .unified-edit-host .CodeMirror-vscrollbar{scrollbar-color:var(--stroke-2) transparent}
+  .unified-edit-host .cm-header{color:var(--ink);font-weight:600}
+  .unified-edit-host .cm-formatting{color:var(--appearance-accent)}
+  .unified-edit-host .cm-strong{font-weight:700}
+  .unified-edit-host .cm-em{font-style:italic}
+  .unified-edit-host .cm-link{color:var(--appearance-accent)}
+  .unified-edit-host .cm-comment{color:var(--muted)}
+  .unified-edit-host .cm-live-heading{color:var(--ink)}
+  .unified-edit-host .cm-live-h1{font:clamp(27px,3vw,37px)/1.55 var(--font-display)}
+  .unified-edit-host .cm-live-h2{font:clamp(23px,2.6vw,31px)/1.6 var(--font-display)}
+  .unified-edit-host .cm-live-h3{font:23px/1.6 var(--font-display)}
+  .unified-edit-host .cm-live-h4{font-weight:700}
+  .unified-edit-host .cm-live-h5{font-weight:700}
+  .unified-edit-host .cm-live-h6{font-weight:700}
+  .unified-edit-host .cm-live-quote{color:var(--muted);border-left:2px solid var(--appearance-accent);padding-left:12px}
+  .unified-edit-host .cm-live-list{padding-left:9px}
+  .unified-edit-host .cm-live-bold{font-weight:700}
+  .unified-edit-host .cm-live-italic{font-style:italic}
+  .unified-edit-host .cm-live-strike{text-decoration:line-through}
+  .unified-edit-host .cm-live-code{font:15px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(154,125,93,.11);padding:2px 4px;border-radius:4px}
+  .unified-edit-host .cm-live-link{color:var(--appearance-accent);text-decoration:underline;text-underline-offset:3px}
+  .unified-edit-host .cm-live-codeblock{background:rgba(125,123,101,.065);font-family:ui-monospace,Consolas,monospace;font-size:14px}
+  .unified-edit-host .cm-live-fence{color:var(--muted);background:rgba(125,123,101,.065)}
+  .unified-edit-host .cm-live-active-line{background:rgba(166,139,105,.07)}
+  .unified-edit-host .cm-math-inline{display:inline-flex;vertical-align:middle;max-width:100%;cursor:text;padding:1px 5px;margin:0 3px;border-radius:5px;background:rgba(170,144,108,.08)}
+  .unified-edit-host .cm-math-display{display:block;max-width:calc(100% - 10px);margin:9px 0;padding:14px 9px;border-left:3px solid var(--appearance-accent);border-radius:4px;background:rgba(166,137,94,.075);cursor:text;overflow-x:auto;text-align:center}
+
+  .unified-reader h1{font-family:var(--font-display)}
+  .unified-reader h2{font-family:var(--font-display)}
+  .unified-reader h3{font-family:var(--font-display)}
+  .unified-reader:empty::before{content:'这一页还是空白的';color:var(--muted)}
+  :root[data-theme="night"] .unified-manuscript{background:var(--paper-light)}
+  :root[data-theme="night"] .unified-toolbar{background:rgba(168,164,126,.06)}
+  :root[data-theme="night"] .editor-mode-switch{background:var(--surface-soft)}
+  :root[data-theme="night"] .cm-math-inline{background:rgba(213,198,166,.1)}
+  @media (max-width:640px){
+    .unified-paper{padding:16px 11px 14px}
+    .unified-toolbar{padding:8px 5px}
+    .unified-toolbar .tool-button{width:29px;height:30px;min-width:0;padding:5px}
+    .unified-toolbar .format-tools{gap:2px;flex-wrap:wrap}
+    .editor-mode-switch{width:100%;margin:0}
+    .editor-mode-option{flex:1;padding:8px 6px;min-height:36px}
+    .editor-mode-option svg{width:14px;height:14px}
+    .editor-mode-option span{font-size:11px}
+  }
+
+  .cm-table-widget{display:block;max-width:100%;margin:10px 0;padding:7px 12px;overflow:auto;border-left:3px solid var(--appearance-accent);border-radius:6px;background:rgba(161,140,106,.07);cursor:text}
+  .cm-table-widget table{border-collapse:collapse;width:100%;font-size:14px}
+  .cm-table-widget td{border:1px solid var(--stroke-2);padding:6px 10px;text-align:left}
+  .cm-table-widget th{border:1px solid var(--stroke-2);padding:6px 10px;text-align:left}
+  .cm-live-task{accent-color:var(--appearance-accent);width:16px;height:16px;cursor:pointer;margin:0 9px 0 2px;vertical-align:middle}
+
+  .editor-searchbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;border:1px solid var(--stroke);border-radius:var(--radius-md,14px);background:var(--surface-soft);color:var(--appearance-accent);flex-wrap:wrap}
+  .editor-searchbar svg{width:16px;height:16px}
+  .editor-searchbar input{flex:1;min-width:110px;min-height:34px;padding:6px 11px;border:1px solid var(--stroke);border-radius:8px;background:var(--surface);color:var(--ink)}
+  .editor-searchbar .btn{flex:none;min-height:32px;height:32px;padding:0 12px}
+  .editor-searchbar .icon-button{flex:none;width:32px;height:32px;min-width:32px;min-height:32px;padding:6px;border-radius:8px}
+  @media (max-width:640px){
+    .editor-searchbar{gap:5px}
+    .editor-searchbar input{flex:1 1 calc(50% - 35px)}
+    .editor-searchbar .btn{min-width:0;padding:5px 8px}
+  }
+
+  /* Editor: a single clean manuscript, not stacked paper containers. */
+  .refined-editor{margin-inline:auto}
+  .editor-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:0 3px;min-height:44px}
+  .editor-return{font-size:13px;color:var(--ink-2);padding:8px 2px}
+  .editor-document-type{flex:1;text-align:left;padding-left:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .editor-main-actions{display:flex;align-items:center;gap:13px}
+  .draft-status{font-size:11px;color:var(--muted);white-space:nowrap}
+
+  .refined-editor .editor-title{display:block;font:500 clamp(30px,3.4vw,44px)/1.3 var(--font-display);width:100%;background:transparent;border:0;outline:0;padding:7px 0 12px;color:var(--ink)}
+  .refined-editor .editor-title::placeholder{color:var(--muted);opacity:.56}
+  .editor-properties{padding:2px 0 18px;border-bottom:1px solid var(--stroke)}
+  .editor-properties summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);width:100%;min-height:29px;user-select:none}
+  .editor-properties summary::-webkit-details-marker{display:none}
+  .editor-properties summary svg{width:15px;height:15px;color:var(--muted)}
+  .editor-properties summary svg:last-child{width:13px;margin-left:auto;transform:rotate(90deg);transition:transform .25s}
+  .editor-properties[open] summary svg:last-child{transform:rotate(-90deg)}
+  .editor-prop-summary{flex:1;font-size:11px;color:var(--muted);opacity:.84}
+  .editor-properties .editor-meta-line{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:16px 0 3px}
+  .editor-properties .editor-meta-line label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+  .editor-properties .editor-meta-line .tag-label{flex:1;min-width:180px;padding:0}
+  .editor-properties input{background:var(--surface-soft);border:1px solid var(--stroke);border-radius:9px;height:38px;padding:6px 10px;color:var(--ink)}
+  .editor-properties select{background:var(--surface-soft);border:1px solid var(--stroke);border-radius:9px;height:38px;padding:6px 10px;color:var(--ink)}
+  .editor-properties .tag-label input{max-width:none;flex:1;min-width:0}
+  .refined-editor .unified-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--stroke);margin:14px 0 0;}
+  .refined-editor .format-tools{display:flex;align-items:center;gap:1px;min-width:0;flex-wrap:nowrap}
+  .refined-editor .tool-button{display:grid;place-items:center;font-size:13px;background:transparent}
+  .refined-editor .editor-mode-switch{display:flex;align-items:center;background:var(--surface-soft);border:0}
+  .refined-editor .editor-mode-option{gap:5px}
+  .refined-editor .editor-mode-option.active{background:var(--user-primary-bg,var(--green));color:var(--appearance-contrast)}
+  .refined-editor .editor-mode-option svg{width:14px;height:14px}
+  .refined-editor .unified-manuscript{margin:10px 0 0;overflow:visible}
+  .refined-editor .unified-edit-host .CodeMirror-lines{padding:max(12px,var(--cursor-space,0px)) 0 max(24px,var(--cursor-space,0px))}
+
+  .refined-editor .unified-edit-host .CodeMirror-line{padding:0 6px;line-height:var(--prose-leading);min-height:1.6em;line-break:strict}
+  /* Hide the HOST too: the old CodeMirror wrapper alone was hidden, while
+   * its parent still reserved 510px and pushed Reading content far down. */
+
+  .refined-editor .unified-reader{padding:12px 6px 24px}
+  /* Brush-to-paper quietude: chrome gently recedes while actively typing, restoring instantly on pointer/focus. */
+  .refined-editor :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){transition:opacity .42s var(--vigil-ease)}
+  .refined-editor.is-typing :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){opacity:.44}
+  .refined-editor.is-typing :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot):is(:hover,:focus-within){opacity:1}
+  .refined-editor .editor-foot{margin-top:0;border-top:1px solid var(--stroke)}
+  .refined-editor .editor-foot span:last-child{font-size:10px}
+  /* Key difference: active source markers and the rendered styling coexist. */
+  .refined-editor .cm-live-syntax{font-family:ui-monospace,Consolas,monospace;opacity:.67;letter-spacing:0}
+
+  .refined-editor .cm-live-strike{opacity:.69}
+  .refined-editor .cm-live-code{background:var(--surface-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stroke-2) 68%,transparent);border-radius:4px;padding:0 4px}
+  .refined-editor .cm-live-link{text-decoration:underline;text-underline-offset:3px}
+
+  .refined-editor .cm-live-quote{padding-left:11px;color:var(--ink-2)}
+  .refined-editor .cm-live-list{padding-left:0}
+  .refined-editor .cm-rendered-marker{display:inline-block;color:var(--muted);font-size:15px;min-width:17px}
+  .refined-editor .cm-live-math-source{font:13px/1.8 ui-monospace,Consolas,monospace;background:var(--surface-soft);border-radius:5px;padding:2px 4px}
+  .refined-editor .cm-math-active-inline{vertical-align:middle;display:inline-flex;align-items:center;background:var(--surface-soft);border:1px solid var(--stroke);border-radius:7px;color:var(--ink);margin:0 4px 0 8px;padding:2px 8px;font-size:.92em;pointer-events:none}
+  .refined-editor .cm-active-block-preview{margin:10px 0 14px 0;opacity:.95}
+  .refined-editor .cm-rendered-block{background:var(--surface-soft);padding:10px;border-radius:10px;max-width:100%;overflow-x:auto;line-height:1.5}
+  .refined-editor .cm-rendered-block p{margin:0}
+  .refined-editor .cm-rendered-block pre{margin:0}
+  .refined-editor .cm-code-widget{background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:var(--radius-sm,10px);padding:10px 14px;overflow-x:auto}
+  .refined-editor .cm-table-widget{background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:var(--radius-sm,10px);padding:10px 14px;overflow-x:auto}
+  .refined-editor .cm-table-widget th{background:color-mix(in srgb,var(--surface-soft) 82%,var(--appearance-accent-soft));font-weight:600}
+  .refined-editor .cm-code-widget pre{margin:0}
+  .refined-editor .cm-table-widget table{margin:0}
+  .refined-editor .cm-math-display{background:var(--surface-soft);border-left:2px solid var(--appearance-accent);border-radius:7px;margin:6px 0;padding:12px}
+  /* Night: stable manuscript and readable controls. */
+
+  :root[data-theme=night] .refined-editor .unified-toolbar{background:color-mix(in srgb,var(--surface) 96%,transparent)}
+
+  @media (max-width:1000px){
+
+    .refined-editor .editor-paper{padding:26px 25px 17px}
+    .refined-editor .unified-toolbar{gap:7px}
+  }
+  @media (max-width:700px){
+    .refined-editor .editor-paper{padding:20px 16px 15px}
+    .editor-topline{gap:7px;margin-bottom:10px}
+    .editor-document-type{display:none}
+    .editor-main-actions{gap:8px}
+    .draft-status{font-size:10px;max-width:122px;overflow:hidden;text-overflow:ellipsis}
+    .refined-editor .editor-title{font-size:30px}
+    .refined-editor .unified-toolbar{top:6px;flex-wrap:wrap;padding:6px;gap:8px}
+    .refined-editor .format-tools{width:100%;justify-content:space-around;gap:0}
+    .refined-editor .editor-mode-switch{width:100%;justify-content:space-between}
+    .refined-editor .editor-mode-option{flex:1;justify-content:center}
+    .refined-editor .editor-foot span:last-child{display:none}
+    .editor-properties .editor-meta-line{gap:10px}
+    .editor-properties .editor-meta-line .tag-label{flex-basis:100%}
+  }
+  @media (max-width:370px){
+    .refined-editor .editor-paper{padding:17px 12px}
+    .refined-editor .tool-button{width:29px;height:30px;min-height:30px;padding:5px}
+
+    .editor-topline .btn{padding-inline:11px}
+
+  }
+
+  .refined-editor .editor-toolbar-slim{gap:14px;padding:8px 10px;align-items:center}
+  .refined-editor .editor-tool-groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .refined-editor .editor-tool-cluster{display:flex;align-items:center}
+  .refined-editor .text-tool-button{height:36px;min-height:36px;padding:0 10px;border-radius:10px}
+  .refined-editor .text-tool-button{display:flex;align-items:center;gap:8px;width:auto;min-width:78px;justify-content:center}
+  .refined-editor .text-tool-button span{white-space:nowrap}
+  .refined-editor .editor-dropdown-menu summary{list-style:none}
+  .refined-editor .editor-dropdown-menu summary::-webkit-details-marker{display:none}
+  .refined-editor .editor-dropdown-panel{display:grid;gap:4px}
+  .refined-editor .editor-menu-item{justify-items:start}
+  .refined-editor .editor-menu-item strong{font-size:13px;font-weight:650}
+  .refined-editor .editor-menu-item small{font-size:11px;color:var(--muted)}
+  .refined-editor .editor-manuscript-main{min-width:0}
+  @media (max-width:700px){
+    .refined-editor .editor-toolbar-slim{padding:8px;gap:10px}
+    .refined-editor .editor-tool-groups{width:100%;gap:6px}
+    .refined-editor .editor-tool-cluster{flex-wrap:wrap}
+    .refined-editor .text-tool-button{min-width:70px;padding-inline:8px}
+    .refined-editor .editor-dropdown-panel{left:auto;right:0}
+  }
+  /* (controls) kept in this module: it must cascade after the rule it refines above. */
+  input:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3px}
+  /* (controls) kept in this module: it must cascade after the rule it refines above. */
+  select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3px}
+  /* Editor: universal actions up front, specialized format choices in menus. */
+  .refined-editor{max-width:min(1170px,100%)}
+  .refined-editor .editor-paper{padding:28px 36px 17px;}
+  .refined-editor .editor-title{padding-bottom:10px}
+  .refined-editor .editor-properties{padding-bottom:12px}
+  .refined-editor .unified-toolbar{position:sticky;top:10px;z-index:12;gap:10px;margin-top:13px;padding:7px 8px;border-radius:13px;}
+  .refined-editor .format-tools.editor-tool-groups{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .refined-editor .editor-tool-cluster{gap:2px}
-  .refined-editor .tool-button{min-width:38px;width:38px;height:38px;min-height:38px;padding:8px}
-  .refined-editor .editor-dropdown-menu summary{width:auto;min-width:71px;height:38px;min-height:38px;padding:0 7px;gap:5px}
-  .refined-editor .editor-dropdown-menu{position:static}
-  .refined-editor .editor-dropdown-menu summary svg{height:15px;width:15px}
-  .refined-editor .editor-dropdown-menu summary .editor-menu-chevron{height:11px;width:11px}
-  .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
-  .refined-editor .editor-history-tools{margin-left:auto}
-  .refined-editor .editor-mode-switch{width:100%;padding:3px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .refined-editor .editor-mode-option{min-width:0;min-height:36px;padding:6px 7px;font-size:11px}
-  .refined-editor .editor-dropdown-panel{width:min(245px,calc(100vw - 50px));top:calc(100% + 6px);left:0;right:auto;max-height:min(340px,55dvh);z-index:75}
-  .refined-editor .editor-dropdown-menu[data-menu="insert"] .editor-dropdown-panel{left:auto;right:0}
-  .refined-editor .editor-foot{padding-top:10px}
-}
-@media (max-width:390px){
-  .refined-editor .editor-paper{padding:17px 12px 13px}
-  .refined-editor .tool-button{width:36px;min-width:36px}
-  .refined-editor .editor-dropdown-menu summary{min-width:65px;padding:0 5px;gap:3px}
-  .refined-editor .editor-dropdown-menu summary span{font-size:11px}
-  .refined-editor .editor-history-tools{margin-left:0}
+  .refined-editor .tool-button{width:36px;height:36px;min-height:36px;padding:8px;border:1px solid transparent;border-radius:9px;color:var(--ink-2)}
+  .refined-editor .tool-button svg{width:18px;height:18px}
+  .refined-editor .tool-button:hover{color:var(--ink);border-color:var(--stroke)}
+  .refined-editor .tool-button:focus-visible{color:var(--ink);border-color:var(--stroke)}
+  .refined-editor .toolbar-separator{background:var(--stroke);height:18px;margin:0 3px}
+  .refined-editor .editor-dropdown-menu{position:relative;flex:0 0 auto}
+  .refined-editor .editor-dropdown-menu summary{width:auto;min-width:83px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+  .refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{width:12px;height:12px;opacity:.65;transition:transform .26s var(--vigil-ease)}
+  .refined-editor .editor-dropdown-menu[open] summary{color:var(--appearance-accent);background:var(--surface-soft);border-color:var(--stroke)}
+  .refined-editor .editor-dropdown-menu[open] summary>.editor-menu-chevron{transform:rotate(180deg)}
+  .refined-editor .editor-dropdown-menu[open] .editor-dropdown-panel{animation:editor-menu-reveal .2s var(--vigil-ease)}
+  @keyframes editor-menu-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .refined-editor .text-tool-button span{font-size:12px;letter-spacing:.02em;font-weight:600}
+  .refined-editor .editor-dropdown-panel{position:absolute;top:calc(100% + 9px);left:0;z-index:50;width:245px;min-width:0;max-height:min(390px,70vh);overflow-y:auto;padding:7px;border:1px solid var(--stroke);border-radius:14px;box-shadow:0 16px 40px rgba(20,44,36,.14)}
+  .refined-editor .editor-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-radius:9px;padding:7px 10px;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+  .refined-editor .editor-menu-item:hover{background:var(--surface-soft)}
+  .refined-editor .editor-menu-item:focus-visible{background:var(--surface-soft)}
+  .refined-editor .editor-menu-symbol{width:29px;height:29px;display:grid;place-items:center;flex:none;border:1px solid var(--stroke);background:var(--surface-soft);border-radius:8px;color:var(--ink-2)}
+  .refined-editor .editor-menu-symbol svg{width:16px;height:16px}
+  .refined-editor .editor-menu-monogram{font:600 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+  .refined-editor .editor-menu-copy{display:grid;gap:1px;min-width:0}
+  .refined-editor .editor-menu-copy strong{font-size:12px;line-height:1.4}
+  .refined-editor .editor-menu-copy small{font-size:10px;color:var(--muted);line-height:1.4}
+  .refined-editor .editor-mode-switch{gap:2px;border-radius:10px;padding:3px;flex:none}
+  .refined-editor .editor-mode-option{border-radius:8px;min-height:33px;padding:6px 10px;font-size:11px}
+  .refined-editor .editor-mode-option.active{box-shadow:0 1px 5px rgba(25,48,43,.08)}
 
+  .refined-editor .editor-foot{padding-top:9px;justify-content:flex-end}
+  @media (max-width:900px){
+    .refined-editor .unified-toolbar{top:auto;position:relative;z-index:14}
+    .refined-editor .editor-paper{padding:24px 25px 17px}
+  }
+  @media (max-width:680px){
+    .refined-editor .editor-topline{min-height:40px;margin-bottom:10px;gap:6px;flex-wrap:wrap}
+    .refined-editor .editor-return{font-size:12px}
+    .refined-editor .editor-main-actions{gap:8px;margin-left:auto}
+    .refined-editor .draft-status{font-size:10px;max-width:98px;overflow:hidden;text-overflow:ellipsis}
+    .refined-editor .editor-main-actions .btn{min-height:39px;padding:7px 12px;font-size:11px}
+    .refined-editor .editor-paper{padding:19px 16px 15px;}
+    .refined-editor .editor-title{font-size:30px;padding:3px 0 9px}
+    .refined-editor .editor-properties{padding-bottom:10px}
+    .refined-editor .editor-prop-summary{font-size:10px}
+
+    .refined-editor .editor-tool-cluster{gap:2px}
+    .refined-editor .tool-button{min-width:38px;width:38px;height:38px;min-height:38px;padding:8px}
+    .refined-editor .editor-dropdown-menu summary{width:auto;min-width:71px;height:38px;min-height:38px;padding:0 7px;gap:5px}
+    .refined-editor .editor-dropdown-menu{position:static}
+    .refined-editor .editor-dropdown-menu summary svg{height:15px;width:15px}
+    .refined-editor .editor-dropdown-menu summary .editor-menu-chevron{height:11px;width:11px}
+    .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
+    .refined-editor .editor-history-tools{margin-left:auto}
+    .refined-editor .editor-mode-switch{width:100%;padding:3px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .refined-editor .editor-mode-option{min-width:0;min-height:36px;padding:6px 7px;font-size:11px}
+    .refined-editor .editor-dropdown-panel{width:min(245px,calc(100vw - 50px));top:calc(100% + 6px);left:0;right:auto;max-height:min(340px,55dvh);z-index:75}
+    .refined-editor .editor-dropdown-menu[data-menu="insert"] .editor-dropdown-panel{left:auto;right:0}
+    .refined-editor .editor-foot{padding-top:10px}
+  }
+  @media (max-width:390px){
+    .refined-editor .editor-paper{padding:17px 12px 13px}
+    .refined-editor .tool-button{width:36px;min-width:36px}
+    .refined-editor .editor-dropdown-menu summary{min-width:65px;padding:0 5px;gap:3px}
+    .refined-editor .editor-dropdown-menu summary span{font-size:11px}
+    .refined-editor .editor-history-tools{margin-left:0}
+
+  }
+
+  @media (max-width:900px){
+    .refined-editor .editor-manuscript-main{overflow-x:clip;min-width:0}
+    .refined-editor .editor-dropdown-menu[data-menu="list"] .editor-dropdown-panel{left:auto;right:0}
+    .refined-editor .unified-edit-host{max-width:100%;min-width:0}
+    .refined-editor .unified-edit-host .CodeMirror{max-width:100%;min-width:0}
+  }
+
+  .editor-topline{margin-top:0}
+  :root[data-theme=night] .refined-editor :is(.editor-paper,.unified-reader){color:var(--ink)}
+
+  .refined-editor .cm-live-heading.cm-live-h4{border-left:3px solid var(--appearance-accent);padding-left:10px}
+  .refined-editor .cm-live-heading.cm-live-h5{letter-spacing:.025em}
+  .refined-editor .cm-live-heading.cm-live-h6{letter-spacing:.045em;}
+  .refined-editor .cm-live-quote{border-left:3px solid color-mix(in srgb,var(--appearance-accent) 65%,var(--stroke));border-radius:3px 9px 9px 3px;background:color-mix(in srgb,var(--surface-soft) 76%,transparent)}
+  .refined-editor .cm-live-callout{border-left-color:var(--appearance-accent)}
+  .refined-editor .cm-live-quote-source{border-left-color:var(--appearance-accent)}
+  .cm-quote-widget{font:var(--reader-font-size,15px)/1.6 var(--font-body);color:var(--ink);margin:8px 0;max-width:100%}
+  .cm-active-block-preview.cm-quote-widget{font:var(--reader-font-size,15px)/1.6 var(--font-body);color:var(--ink);margin:8px 0;max-width:100%}
+  .cm-quote-widget .vigil-callout{margin:0}
+  .cm-quote-widget .markdown-quote{margin:0}
+  /* Height fidelity: CodeMirror 5 does not count vertical margins of replaced
+   * blocks or line widgets (they collapse out of its measurement), so every line
+   * below drifts away from its caret/selection. Spacing is carried by transparent
+   * borders instead, which are part of the measured box and never collapse. */
+  .unified-edit-host :is(.cm-math-display,.cm-table-widget,.cm-quote-widget,.cm-code-widget,.cm-rendered-block),
+  .cm-active-block-preview{border-top:6px solid transparent;border-bottom:6px solid transparent;background-clip:padding-box}
+  .cm-preview-slot{margin:0;padding:.1px 0}
+  .cm-quote-widget>:first-child,.cm-quote-widget>:last-child{margin-top:0;margin-bottom:0}
+  .cm-live-styled{font-size:inherit}
+  .cm-live-styled.font-song{font-family:"VigilTitle","Songti SC","STSong",serif}
+  .cm-live-styled.font-kai{font-family:"KaiTi","Kaiti SC","STKaiti",serif}
+  .cm-live-styled.font-sans{font-family:"VigilText","PingFang SC",sans-serif}
+  .cm-live-styled.font-typed{font-family:"Courier New",monospace}
+  .cm-live-styled.font-serif{font-family:serif}
+  .cm-live-styled.font-accent{color:var(--appearance-accent)}
+
+  .cm-live-hr{display:block;height:0;border-top:1px solid var(--stroke,rgba(125,123,101,.4));margin:.8em 0;width:100%}
+  .refined-editor .cm-live-rule{color:var(--muted)}
+  /* ---------------------------------------------------------------- editor: outline window
+     Same row as the paper, on its right. Collapsed it is a small tab overlapping the paper's right
+     edge; opening grows it into a tall column and the paper gives up a little width (animated). */
+  .editor-stage{--outline-width:272px;--outline-tab-top:30px;--outline-tab-h:136px;--outline-ease:cubic-bezier(.22,1,.36,1);display:grid;grid-template-columns:minmax(0,1fr) 0px;grid-template-rows:minmax(0,1fr);column-gap:0;
+    transition:grid-template-columns .52s var(--outline-ease),column-gap .52s var(--outline-ease)}
+  .refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) var(--outline-width);column-gap:16px}
+  .editor-stage > .editor-paper{grid-column:1;grid-row:1;min-width:0;min-height:0}
+  .refined-editor .editor-outline-sidebar{grid-column:2;grid-row:1;align-self:start;justify-self:end;position:relative;z-index:20;display:flex;justify-content:flex-end;box-sizing:border-box;width:46px;height:var(--outline-tab-h);margin:var(--outline-tab-top) -12px 0 0;overflow:hidden;border:1px solid var(--stroke);border-radius:14px;background:var(--surface);box-shadow:var(--vigil-soft-shadow);
+    transition:width .52s var(--outline-ease),height .52s var(--outline-ease),margin .52s var(--outline-ease),border-radius .52s var(--outline-ease)}
+
+  .refined-editor .editor-outline-sidebar.is-open{width:var(--outline-width);height:100%;margin:0;border-radius:var(--radius-lg,20px)}
+  .editor-outline-handles{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .2s ease .08s}
+  .refined-editor .editor-outline-sidebar.is-open .editor-outline-handles{opacity:0;pointer-events:none;transition-delay:0s}
+  .refined-editor .editor-outline-handles > button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 9px 4px 0;border:0;background:transparent;color:var(--ink-2);cursor:pointer;transition:color .2s ease,background .2s ease}
+  .refined-editor .editor-outline-handles > button svg{width:14px;height:14px;opacity:.85}
+  .refined-editor .handle-vertical-label{writing-mode:vertical-rl;text-orientation:upright;font:11px/1 var(--font-display);letter-spacing:.14em}
+  .refined-editor .editor-outline-head-actions .handle-vertical-label{display:none}
+  .refined-editor .editor-outline-handles > button + button{border-top:1px solid var(--stroke)}
+  .refined-editor .editor-outline-handles > button:hover{color:var(--appearance-accent);background:var(--surface-soft)}
+  .refined-editor .editor-zen-button.active{color:var(--appearance-accent)}
+  .refined-editor .editor-zen-button svg{width:17px;height:17px}
+  .refined-editor .editor-outline-head-actions{display:flex;align-items:center;gap:6px}
+  .refined-editor .editor-outline-head-actions .editor-zen-button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--stroke);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+  .refined-editor .editor-outline-head-actions .editor-zen-button:hover{color:var(--ink);background:var(--surface-soft)}
+  /* The counter-margin cancels the window's own movement, so the text stays completely still while it opens. */
+  .refined-editor .editor-outline-sticky{display:flex;flex:none;flex-direction:column;width:var(--outline-width);height:100%;margin-top:calc(-1 * var(--outline-tab-top));opacity:0;pointer-events:none;transition:margin .52s var(--outline-ease),opacity .18s ease}
+  .refined-editor .editor-outline-sidebar.is-open .editor-outline-sticky{margin-top:0;opacity:1;pointer-events:auto;transition:margin .52s var(--outline-ease),opacity .3s ease .16s}
+  .refined-editor .editor-outline-sidebar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 18px 10px;border-bottom:1px solid var(--stroke)}
+  .refined-editor .editor-outline-sidebar-head strong{display:block;font-size:14px}
+  .refined-editor .editor-outline-sidebar-head small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:2px}
+  .refined-editor .editor-outline-panel{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 10px 12px}
+  .refined-editor .editor-outline-panel p{column-span:all;color:var(--muted);font-size:12px;margin:10px 8px;line-height:1.6}
+  .refined-editor .editor-outline-item{display:block;break-inside:avoid;width:100%;text-align:left;border:0;border-radius:10px;padding:10px 9px 10px calc(10px + var(--depth)*12px);background:transparent;color:var(--ink-2);font-size:12px;cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  .refined-editor .editor-outline-item:hover{background:var(--surface-soft);color:var(--ink)}
+  /* Medium viewports (laptops with sidebar open): compact toolbar & outline width so opening the
+     outline never wraps the single-row toolbar or jolts the manuscript downward. */
+  @media (min-width:701px) and (max-width:1280px){
+    .editor-stage{--outline-width:228px}
+    .refined-editor.outline-open .editor-stage{column-gap:12px}
+    .refined-editor .editor-paper{padding:24px 22px 16px}
+    .refined-editor .unified-toolbar{flex-wrap:nowrap;gap:8px;padding:6px 7px}
+    .refined-editor .format-tools.editor-tool-groups{flex-wrap:nowrap;gap:3px}
+    .refined-editor .tool-button{width:32px;height:32px;min-width:32px;min-height:32px;padding:6px}
+    .refined-editor .toolbar-separator{display:none}
+    .refined-editor .editor-dropdown-menu summary{min-width:0;height:32px;min-height:32px;padding:0 7px;gap:4px}
+    .refined-editor .editor-tool-groups summary>svg:first-child{display:none}
+    .refined-editor .editor-mode-option{min-height:30px;padding:5px 8px}
+    .refined-editor .editor-mode-option svg{display:none}
+  }
+  @media (min-width:901px) and (max-width:1060px){
+    .shell:not(.sidebar-collapsed):not(.zen-mode) .refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
+  }
+  /* Narrow screens: no room to squeeze the paper, so the open window overlays its right side. */
+  @media (max-width:900px){
+    .editor-stage{--outline-width:min(300px,86vw)}
+    .refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
+  }
+  @media (max-width:680px){
+    /* Compact icon-only bookmark tab alongside the title so it never overlaps the formatting toolbar below. */
+    .editor-stage{--outline-tab-top:8px;--outline-tab-h:76px}
+    .refined-editor .editor-outline-sidebar:not(.is-open){width:34px;margin-right:-6px;border-radius:11px}
+    .refined-editor .editor-outline-handles > button{padding:0 5px 0 0}
+    .refined-editor .editor-outline-handles .handle-vertical-label{display:none}
+    .refined-editor .editor-title{padding-right:30px}
+  }
+
+  /* ---------------------------------------------------------------- editor: remote file hint
+     The GitHub path / SHA note sits below the writing window, at its lower left. */
+  .editor-hint-dock{flex:none;padding:8px 6px 0}
+  .editor-hint-dock .github-editor-filename-hint{margin:0}
+  .editor-hint-dock .github-editor-filename-hint svg{vertical-align:-2px}
+
+  /* ---------------------------------------------------------------- editor: fixed frame
+     The editor fills the viewport: title, properties and toolbar stay put while only the body
+     (CodeMirror or the reading pane) scrolls. The outline window shares the same height. */
+  .composer-page.refined-editor{--editor-gap:146px;display:flex;flex-direction:column;height:var(--editor-height,calc(100dvh - var(--editor-gap)));min-height:480px}
+  .refined-editor .editor-topline{flex:none;position:relative;z-index:24}
+  .refined-editor .editor-stage{flex:1 1 auto;min-height:0}
+  .refined-editor .editor-paper{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+  .refined-editor .editor-paper > *{flex:none}
+  .refined-editor .editor-paper > .unified-manuscript{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .refined-editor .editor-manuscript-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .refined-editor .unified-edit-host{flex:1 1 0;min-height:0}
+  .refined-editor .unified-edit-host .CodeMirror{height:100%}
+  .refined-editor .unified-reader{flex:1 1 0;min-height:0;max-width:none;overflow:auto;overscroll-behavior:contain}
+  .refined-editor .editor-manuscript-main{width:100%;max-width:calc(var(--prose-measure) + 12px);margin-inline:auto}
+  @media (max-width:900px){.composer-page.refined-editor{--editor-gap:176px}}
+  @media (max-width:680px){.composer-page.refined-editor{--editor-gap:172px}}
+  .shell.zen-mode .composer-page.refined-editor{--editor-gap:20px;max-width:none}
+
+  /* Date & tags: the chevron follows the label instead of floating under the outline tab. */
+  .refined-editor .editor-properties summary{display:inline-flex;width:auto;max-width:100%}
+  .refined-editor .editor-properties summary svg:last-child{margin-left:2px}
+  .refined-editor .editor-prop-summary{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* Writing options retain the same mode and history controls when the strip is tucked away. */
+  .refined-editor .unified-toolbar[hidden]{display:none}
+  #editorWordCount{font-size:12px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+  .refined-editor .writing-options{position:relative}
+  .refined-editor .writing-options summary{min-width:36px;padding:6px}
+  .refined-editor .editor-dropdown-menu.writing-options summary>svg{display:block;width:18px;height:18px;opacity:1}
+  .refined-editor .writing-options .editor-dropdown-panel{left:auto;right:0;width:min(248px,74vw);padding:10px}
+  .writing-options label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;padding:8px;color:var(--ink)}
+  .writing-options input{width:16px;height:16px;accent-color:var(--appearance-accent)}
+  .writing-options .editor-history-tools{justify-content:space-evenly;margin:0}
+  .refined-editor .writing-options .editor-mode-switch{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .refined-editor .writing-options .editor-mode-option{padding-inline:4px}
+  .writing-selection{position:absolute;z-index:10;padding:4px;background:var(--surface);border:1px solid var(--panel-edge);box-shadow:var(--panel-shadow);border-radius:var(--radius-md)}
+  .writing-selection:not([hidden]){display:flex}
+
+  /* At phone widths the manuscript owns the visual viewport, including above a soft keyboard. */
+  @media(max-width:700px){
+
+    .shell .composer-page.refined-editor{height:calc(var(--visible-frame,100dvh - 6px) - max(6px,env(safe-area-inset-bottom)));min-height:0}
+    .refined-editor .editor-topline{flex-wrap:nowrap;margin-bottom:6px;padding:0 3px}
+    .refined-editor .editor-main-actions{min-width:0;gap:6px}
+    .refined-editor .draft-status{max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+    .refined-editor .editor-main-actions .btn,.refined-editor .editor-return{flex:none;white-space:nowrap}
+    .refined-editor .writing-options{position:static}
+    .refined-editor .writing-options .editor-dropdown-panel{max-height:calc(var(--visible-frame,100dvh) - 68px)}
+    .refined-editor .editor-paper{padding:12px 12px 8px}
+    .refined-editor .editor-title{padding:2px 34px 5px 3px}
+    .refined-editor .editor-properties{padding:0 24px 6px 3px}
+    .refined-editor .editor-properties[open]{max-height:calc(var(--visible-frame,100dvh) * .45);overflow:auto}
+    .refined-editor .editor-foot{display:none}
+    .refined-editor .editor-toolbar-slim{order:1;position:relative;top:auto;margin-top:5px;padding:3px;z-index:15}
+    .refined-editor .format-tools.editor-tool-groups{width:100%;justify-content:space-evenly;gap:0;flex-wrap:nowrap}
+    .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu{position:static}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu summary{min-width:38px;height:38px;padding:5px}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu summary :is(span,svg:last-child){display:none}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu summary svg:first-child{width:18px;height:18px}
+    .refined-editor .editor-tool-groups .editor-dropdown-panel{top:auto;bottom:calc(100% + 6px);max-height:min(360px,calc(var(--visible-frame,100dvh) - 110px))}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=heading] .editor-dropdown-panel{left:0;right:auto}
+    .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=insert] .editor-dropdown-panel{left:auto;right:0}
+  }
 }
-@media (prefers-reduced-motion:reduce){
-  .refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{transition:none!important}
-  .refined-editor .tool-button{transition:none!important}
-  .refined-editor .editor-menu-item{transition:none!important}
+
+@layer tuned{
+@media (prefers-reduced-motion:reduce){.tool-button{animation:none;transition:none;transform:none}}
+  .tag-label svg{color:var(--appearance-accent)}
+  .editor-mode-option.active svg{color:var(--appearance-contrast)}
+  .editor-mode-option.active span{color:var(--appearance-contrast)}
+  .unified-edit-host .CodeMirror-scroll{overflow-x:hidden}
+  .unified-reader[hidden]{display:none}
+  .unified-edit-host .CodeMirror[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.editor-mode-option{transition:none}}
+  .editor-searchbar[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.unified-composer-page *{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0ms;scroll-behavior:auto}
+  .unified-composer-page *::before{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0ms;scroll-behavior:auto}
+  .unified-composer-page *::after{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0ms;scroll-behavior:auto}}
+  .editor-paper{border-radius:22px;box-shadow:var(--shadow);border-color:var(--stroke)}
+  .editor-paper{background:var(--surface)}
+  .editor-paper::before{display:none}
+  .refined-editor .editor-paper{background:var(--surface)}
+  .refined-editor .unified-manuscript{border:0;border-radius:0;box-shadow:none;background:transparent}
+  .refined-editor .unified-edit-host .CodeMirror-scroll{overflow-x:hidden}
+  #editorUnifiedPane[data-mode="reading"] .unified-edit-host{display:none;min-height:0;height:0}
+  #editorUnifiedPane[data-mode="reading"] .unified-reader{display:block}
+  .refined-editor .cm-live-syntax{font-size:.84em;color:var(--appearance-accent)}
+  .refined-editor .cm-live-bold{font-weight:750;color:var(--ink)}
+  .refined-editor .cm-live-italic{font-style:italic}
+  .refined-editor .cm-live-strike{text-decoration:line-through}
+  .refined-editor .cm-live-code{font-family:ui-monospace,Consolas,monospace}
+  .refined-editor .cm-live-link{color:var(--appearance-accent)}
+  .refined-editor .cm-live-heading.cm-live-h1{font:clamp(27px,2.7vw,36px)/1.5 var(--font-display)}
+  .refined-editor .cm-live-heading.cm-live-h2{font:clamp(23px,2.3vw,29px)/1.55 var(--font-display)}
+  .refined-editor .cm-live-heading.cm-live-h3{font:21px/1.65 var(--font-display)}
+  .refined-editor .cm-live-heading.cm-live-h4{font-weight:650}
+  .refined-editor .cm-live-heading.cm-live-h5{font-weight:650}
+  .refined-editor .cm-live-heading.cm-live-h6{font-weight:650}
+  .refined-editor .cm-live-math-source{color:var(--appearance-accent)}
+  :root[data-theme=night] .refined-editor .editor-paper{background:var(--surface)}
+  :root[data-theme=night] .refined-editor .cm-live-math-source{color:var(--appearance-accent)}
+  @media (prefers-reduced-motion:reduce){.refined-editor *{transition:none;animation:none}}
+  .refined-editor .cm-live-list .cm-variable-2{color:var(--ink-2)}
+  .refined-editor .cm-live-list .cm-link{color:var(--ink-2)}
+  .refined-editor .editor-paper{border:1px solid var(--stroke);border-radius:var(--radius-lg,20px);box-shadow:var(--vigil-soft-shadow)}
+  .refined-editor .tool-button:hover{background:var(--surface-soft)}
+  .refined-editor .tool-button:focus-visible{background:var(--surface-soft)}
+  .refined-editor .unified-reader > :last-child{margin-bottom:0}
+  @media (max-width:680px){.refined-editor .editor-paper{border-radius:15px}}
+  @media (prefers-reduced-motion:reduce){.refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{transition:none}
+  .refined-editor .tool-button{transition:none}
+  .refined-editor .editor-menu-item{transition:none}}
+  .editor-mode-option.active{background:var(--user-primary-bg);color:var(--appearance-contrast);border-color:color-mix(in srgb,var(--user-primary-bg) 73%,var(--ink))}
+  .refined-editor .editor-title{font-family:var(--font-display);font-size:var(--page-title-size);line-height:1.23;font-weight:var(--page-title-weight);letter-spacing:-.02em}
+  :root[data-theme=night] .unified-reader{color:var(--ink)}
+  .refined-editor .editor-properties[hidden]{display:none}
+  .refined-editor .cm-live-heading.cm-live-h4{font:700 clamp(17px,1.65vw,20px)/1.7 var(--font-display)}
+  .refined-editor .cm-live-heading.cm-live-h5{font:700 17px/1.75 var(--font-display)}
+  .refined-editor .cm-live-heading.cm-live-h6{font:700 15px/1.8 var(--font-display);color:var(--ink-2)}
+  .unified-edit-host :is(.cm-math-display,.cm-table-widget,.cm-quote-widget,.cm-code-widget,.cm-rendered-block),
+  .cm-active-block-preview{margin-top:0;margin-bottom:0}
+  .refined-editor .editor-outline-sidebar:not(.is-open){box-shadow:inset 7px 0 10px -7px rgba(24,36,32,.22),var(--panel-shadow)}
+  @media (prefers-reduced-motion:reduce){.editor-stage,.refined-editor .editor-outline-sidebar,.editor-outline-handles,.refined-editor .editor-outline-sticky{transition:none}}
 }
-@media (max-width:900px){
-  .refined-editor .editor-manuscript-main{overflow-x:clip;min-width:0}
-  .refined-editor .editor-dropdown-menu[data-menu="list"] .editor-dropdown-panel{left:auto;right:0}
-  .refined-editor .unified-edit-host{max-width:100%;min-width:0}
-  .refined-editor .unified-edit-host .CodeMirror{max-width:100%;min-width:0}
-}
-.editor-mode-option.active{background:var(--user-primary-bg)!important;color:var(--appearance-contrast)!important;border-color:color-mix(in srgb,var(--user-primary-bg) 73%,var(--ink))!important}
-.refined-editor .editor-title{font-family:var(--font-display)!important;font-size:var(--page-title-size)!important;line-height:1.23!important;font-weight:var(--page-title-weight)!important;letter-spacing:-.02em!important}
-.editor-topline{margin-top:0}
-:root[data-theme=night] .refined-editor :is(.editor-paper,.unified-reader){color:var(--ink)}
-:root[data-theme=night] .unified-reader{color:var(--ink)!important}
-.refined-editor .editor-properties[hidden]{display:none!important}
-.refined-editor .cm-live-heading.cm-live-h4{font:700 clamp(17px,1.65vw,20px)/1.7 var(--font-display)!important;border-left:3px solid var(--appearance-accent);padding-left:10px}
-.refined-editor .cm-live-heading.cm-live-h5{font:700 17px/1.75 var(--font-display)!important;letter-spacing:.025em}
-.refined-editor .cm-live-heading.cm-live-h6{font:700 15px/1.8 var(--font-display)!important;letter-spacing:.045em;color:var(--ink-2)!important}
-.refined-editor .cm-live-quote{border-left:3px solid color-mix(in srgb,var(--appearance-accent) 65%,var(--stroke));border-radius:3px 9px 9px 3px;background:color-mix(in srgb,var(--surface-soft) 76%,transparent)}
-.refined-editor .cm-live-callout{border-left-color:var(--appearance-accent)}
-.refined-editor .cm-live-quote-source{border-left-color:var(--appearance-accent)}
-.cm-quote-widget{font:var(--reader-font-size,15px)/1.6 var(--font-body);color:var(--ink);margin:8px 0;max-width:100%}
-.cm-active-block-preview.cm-quote-widget{font:var(--reader-font-size,15px)/1.6 var(--font-body);color:var(--ink);margin:8px 0;max-width:100%}
-.cm-quote-widget .vigil-callout{margin:0}
-.cm-quote-widget .markdown-quote{margin:0}
-/* Height fidelity: CodeMirror 5 does not count vertical margins of replaced
- * blocks or line widgets (they collapse out of its measurement), so every line
- * below drifts away from its caret/selection. Spacing is carried by transparent
- * borders instead, which are part of the measured box and never collapse. */
-.unified-edit-host :is(.cm-math-display,.cm-table-widget,.cm-quote-widget,.cm-code-widget,.cm-rendered-block),
-.cm-active-block-preview{margin-top:0!important;margin-bottom:0!important;border-top:6px solid transparent;border-bottom:6px solid transparent;background-clip:padding-box}
-.cm-preview-slot{margin:0;padding:.1px 0}
-.cm-quote-widget>:first-child,.cm-quote-widget>:last-child{margin-top:0;margin-bottom:0}
-.cm-live-styled{font-size:inherit}
-.cm-live-styled.font-song{font-family:"VigilTitle","Songti SC","STSong",serif}
-.cm-live-styled.font-kai{font-family:"KaiTi","Kaiti SC","STKaiti",serif}
-.cm-live-styled.font-sans{font-family:"VigilText","PingFang SC",sans-serif}
-.cm-live-styled.font-typed{font-family:"Courier New",monospace}
-.cm-live-styled.font-serif{font-family:serif}
-.cm-live-styled.font-accent{color:var(--appearance-accent)}
 @layer overrides{
-  .refined-editor :is(.unified-toolbar,.editor-dropdown-panel,.editor-outline-sidebar){border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important}
+  .refined-editor :is(.unified-toolbar,.editor-dropdown-panel,.editor-outline-sidebar){border-color:var(--panel-edge);box-shadow:var(--panel-shadow)}
   /* A blurred toolbar would form a backdrop root and stop its menus blurring the manuscript.
      Keep its glass on a sibling underlay, just like the paper surface. */
-  .refined-editor .unified-toolbar{box-shadow:var(--panel-shadow)!important;isolation:isolate;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .refined-editor .unified-toolbar{box-shadow:var(--panel-shadow);isolation:isolate;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   .refined-editor .unified-toolbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
-  .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--panel-bg)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .refined-editor .editor-dropdown-panel{background-color:var(--glass-menu-bg)!important}
+  .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--panel-bg);-webkit-backdrop-filter:var(--glass-panel-blur);backdrop-filter:var(--glass-panel-blur)}
+  .refined-editor .editor-dropdown-panel{background-color:var(--glass-menu-bg)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface)!important}
+    .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface)}
   }
   @media (prefers-reduced-transparency:reduce){
-    .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   }
-
-.cm-live-hr{display:block;height:0;border-top:1px solid var(--stroke,rgba(125,123,101,.4));margin:.8em 0;width:100%}
-.refined-editor .cm-live-rule{color:var(--muted)}
-/* ---------------------------------------------------------------- editor: outline window
-   Same row as the paper, on its right. Collapsed it is a small tab overlapping the paper's right
-   edge; opening grows it into a tall column and the paper gives up a little width (animated). */
-.editor-stage{--outline-width:272px;--outline-tab-top:30px;--outline-tab-h:136px;--outline-ease:cubic-bezier(.22,1,.36,1);display:grid;grid-template-columns:minmax(0,1fr) 0px;grid-template-rows:minmax(0,1fr);column-gap:0;
-  transition:grid-template-columns .52s var(--outline-ease),column-gap .52s var(--outline-ease)}
-.refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) var(--outline-width);column-gap:16px}
-.editor-stage > .editor-paper{grid-column:1;grid-row:1;min-width:0;min-height:0}
-.refined-editor .editor-outline-sidebar{grid-column:2;grid-row:1;align-self:start;justify-self:end;position:relative;z-index:20;display:flex;justify-content:flex-end;box-sizing:border-box;width:46px;height:var(--outline-tab-h);margin:var(--outline-tab-top) -12px 0 0;overflow:hidden;border:1px solid var(--stroke);border-radius:14px;background:var(--surface);box-shadow:var(--vigil-soft-shadow);
-  transition:width .52s var(--outline-ease),height .52s var(--outline-ease),margin .52s var(--outline-ease),border-radius .52s var(--outline-ease)}
-.refined-editor .editor-outline-sidebar:not(.is-open){box-shadow:inset 7px 0 10px -7px rgba(24,36,32,.22),var(--panel-shadow)!important}
-.refined-editor .editor-outline-sidebar.is-open{width:var(--outline-width);height:100%;margin:0;border-radius:var(--radius-lg,20px)}
-.editor-outline-handles{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .2s ease .08s}
-.refined-editor .editor-outline-sidebar.is-open .editor-outline-handles{opacity:0;pointer-events:none;transition-delay:0s}
-.refined-editor .editor-outline-handles > button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 9px 4px 0;border:0;background:transparent;color:var(--ink-2);cursor:pointer;transition:color .2s ease,background .2s ease}
-.refined-editor .editor-outline-handles > button svg{width:14px;height:14px;opacity:.85}
-.refined-editor .handle-vertical-label{writing-mode:vertical-rl;text-orientation:upright;font:11px/1 var(--font-display);letter-spacing:.14em}
-.refined-editor .editor-outline-head-actions .handle-vertical-label{display:none}
-.refined-editor .editor-outline-handles > button + button{border-top:1px solid var(--stroke)}
-.refined-editor .editor-outline-handles > button:hover{color:var(--appearance-accent);background:var(--surface-soft)}
-.refined-editor .editor-zen-button.active{color:var(--appearance-accent)}
-.refined-editor .editor-zen-button svg{width:17px;height:17px}
-.refined-editor .editor-outline-head-actions{display:flex;align-items:center;gap:6px}
-.refined-editor .editor-outline-head-actions .editor-zen-button{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--stroke);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
-.refined-editor .editor-outline-head-actions .editor-zen-button:hover{color:var(--ink);background:var(--surface-soft)}
-/* The counter-margin cancels the window's own movement, so the text stays completely still while it opens. */
-.refined-editor .editor-outline-sticky{display:flex;flex:none;flex-direction:column;width:var(--outline-width);height:100%;margin-top:calc(-1 * var(--outline-tab-top));opacity:0;pointer-events:none;transition:margin .52s var(--outline-ease),opacity .18s ease}
-.refined-editor .editor-outline-sidebar.is-open .editor-outline-sticky{margin-top:0;opacity:1;pointer-events:auto;transition:margin .52s var(--outline-ease),opacity .3s ease .16s}
-.refined-editor .editor-outline-sidebar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 18px 10px;border-bottom:1px solid var(--stroke)}
-.refined-editor .editor-outline-sidebar-head strong{display:block;font-size:14px}
-.refined-editor .editor-outline-sidebar-head small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:2px}
-.refined-editor .editor-outline-panel{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 10px 12px}
-.refined-editor .editor-outline-panel p{column-span:all;color:var(--muted);font-size:12px;margin:10px 8px;line-height:1.6}
-.refined-editor .editor-outline-item{display:block;break-inside:avoid;width:100%;text-align:left;border:0;border-radius:10px;padding:10px 9px 10px calc(10px + var(--depth)*12px);background:transparent;color:var(--ink-2);font-size:12px;cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-.refined-editor .editor-outline-item:hover{background:var(--surface-soft);color:var(--ink)}
-/* Medium viewports (laptops with sidebar open): compact toolbar & outline width so opening the
-   outline never wraps the single-row toolbar or jolts the manuscript downward. */
-@media (min-width:701px) and (max-width:1280px){
-  .editor-stage{--outline-width:228px}
-  .refined-editor.outline-open .editor-stage{column-gap:12px}
-  .refined-editor .editor-paper{padding:24px 22px 16px}
-  .refined-editor .unified-toolbar{flex-wrap:nowrap;gap:8px;padding:6px 7px}
-  .refined-editor .format-tools.editor-tool-groups{flex-wrap:nowrap;gap:3px}
-  .refined-editor .tool-button{width:32px;height:32px;min-width:32px;min-height:32px;padding:6px}
-  .refined-editor .toolbar-separator{display:none}
-  .refined-editor .editor-dropdown-menu summary{min-width:0;height:32px;min-height:32px;padding:0 7px;gap:4px}
-  .refined-editor .editor-tool-groups summary>svg:first-child{display:none}
-  .refined-editor .editor-mode-option{min-height:30px;padding:5px 8px}
-  .refined-editor .editor-mode-option svg{display:none}
-}
-@media (min-width:901px) and (max-width:1060px){
-  .shell:not(.sidebar-collapsed):not(.zen-mode) .refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
-}
-/* Narrow screens: no room to squeeze the paper, so the open window overlays its right side. */
-@media (max-width:900px){
-  .editor-stage{--outline-width:min(300px,86vw)}
-  .refined-editor.outline-open .editor-stage{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
-}
-@media (max-width:680px){
-  /* Compact icon-only bookmark tab alongside the title so it never overlaps the formatting toolbar below. */
-  .editor-stage{--outline-tab-top:8px;--outline-tab-h:76px}
-  .refined-editor .editor-outline-sidebar:not(.is-open){width:34px;margin-right:-6px;border-radius:11px}
-  .refined-editor .editor-outline-handles > button{padding:0 5px 0 0}
-  .refined-editor .editor-outline-handles .handle-vertical-label{display:none}
-  .refined-editor .editor-title{padding-right:30px}
-}
-@media (prefers-reduced-motion:reduce){
-  .editor-stage,.refined-editor .editor-outline-sidebar,.editor-outline-handles,.refined-editor .editor-outline-sticky{transition:none!important}
-}
-
-/* ---------------------------------------------------------------- editor: remote file hint
-   The GitHub path / SHA note sits below the writing window, at its lower left. */
-.editor-hint-dock{flex:none;padding:8px 6px 0}
-.editor-hint-dock .github-editor-filename-hint{margin:0}
-.editor-hint-dock .github-editor-filename-hint svg{vertical-align:-2px}
-
-/* ---------------------------------------------------------------- editor: fixed frame
-   The editor fills the viewport: title, properties and toolbar stay put while only the body
-   (CodeMirror or the reading pane) scrolls. The outline window shares the same height. */
-.composer-page.refined-editor{--editor-gap:146px;display:flex;flex-direction:column;height:var(--editor-height,calc(100dvh - var(--editor-gap)));min-height:480px}
-.refined-editor .editor-topline{flex:none;position:relative;z-index:24}
-.refined-editor .editor-stage{flex:1 1 auto;min-height:0}
-.refined-editor .editor-paper{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
-.refined-editor .editor-paper > *{flex:none}
-.refined-editor .editor-paper > .unified-manuscript{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-.refined-editor .editor-manuscript-main{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-.refined-editor .unified-edit-host{flex:1 1 0;min-height:0}
-.refined-editor .unified-edit-host .CodeMirror{height:100%}
-.refined-editor .unified-reader{flex:1 1 0;min-height:0;max-width:none;overflow:auto;overscroll-behavior:contain}
-.refined-editor .editor-manuscript-main{width:100%;max-width:calc(var(--prose-measure) + 12px);margin-inline:auto}
-@media (max-width:900px){.composer-page.refined-editor{--editor-gap:176px}}
-@media (max-width:680px){.composer-page.refined-editor{--editor-gap:172px}}
-.shell.zen-mode .composer-page.refined-editor{--editor-gap:20px;max-width:none}
-
-/* Date & tags: the chevron follows the label instead of floating under the outline tab. */
-.refined-editor .editor-properties summary{display:inline-flex;width:auto;max-width:100%}
-.refined-editor .editor-properties summary svg:last-child{margin-left:2px}
-.refined-editor .editor-prop-summary{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Writing options retain the same mode and history controls when the strip is tucked away. */
-.refined-editor .unified-toolbar[hidden]{display:none}
-#editorWordCount{font-size:12px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
-.refined-editor .writing-options{position:relative}
-.refined-editor .writing-options summary{min-width:36px;padding:6px}
-.refined-editor .editor-dropdown-menu.writing-options summary>svg{display:block;width:18px;height:18px;opacity:1}
-.refined-editor .writing-options .editor-dropdown-panel{left:auto;right:0;width:min(248px,74vw);padding:10px}
-.writing-options label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;padding:8px;color:var(--ink)}
-.writing-options input{width:16px;height:16px;accent-color:var(--appearance-accent)}
-.writing-options .editor-history-tools{justify-content:space-evenly;margin:0}
-.refined-editor .writing-options .editor-mode-switch{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.refined-editor .writing-options .editor-mode-option{padding-inline:4px}
-.writing-selection{position:absolute;z-index:10;padding:4px;background:var(--surface);border:1px solid var(--panel-edge);box-shadow:var(--panel-shadow);border-radius:var(--radius-md)}
-.writing-selection:not([hidden]){display:flex}
-
-/* At phone widths the manuscript owns the visual viewport, including above a soft keyboard. */
-@media(max-width:700px){
-  @layer overrides{
-    body[data-page=editor] :is(.shell .sidebar,.shell .topbar,.glass-dock){display:none!important}
-    body[data-page=editor] .shell .main-inner{padding:6px 8px max(6px,env(safe-area-inset-bottom))!important}
-    .refined-editor .editor-title{font-size:clamp(24px,6.8vw,30px)!important}
-  }
-  .shell .composer-page.refined-editor{height:calc(var(--visible-frame,100dvh - 6px) - max(6px,env(safe-area-inset-bottom)));min-height:0}
-  .refined-editor .editor-topline{flex-wrap:nowrap;margin-bottom:6px;padding:0 3px}
-  .refined-editor .editor-main-actions{min-width:0;gap:6px}
-  .refined-editor .draft-status{max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-  .refined-editor .editor-main-actions .btn,.refined-editor .editor-return{flex:none;white-space:nowrap}
-  .refined-editor .writing-options{position:static}
-  .refined-editor .writing-options .editor-dropdown-panel{max-height:calc(var(--visible-frame,100dvh) - 68px)}
-  .refined-editor .editor-paper{padding:12px 12px 8px}
-  .refined-editor .editor-title{padding:2px 34px 5px 3px}
-  .refined-editor .editor-properties{padding:0 24px 6px 3px}
-  .refined-editor .editor-properties[open]{max-height:calc(var(--visible-frame,100dvh) * .45);overflow:auto}
-  .refined-editor .editor-foot{display:none}
-  .refined-editor .editor-toolbar-slim{order:1;position:relative;top:auto;margin-top:5px;padding:3px;z-index:15}
-  .refined-editor .format-tools.editor-tool-groups{width:100%;justify-content:space-evenly;gap:0;flex-wrap:nowrap}
-  .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu{position:static}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu summary{min-width:38px;height:38px;padding:5px}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu summary :is(span,svg:last-child){display:none}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu summary svg:first-child{width:18px;height:18px}
-  .refined-editor .editor-tool-groups .editor-dropdown-panel{top:auto;bottom:calc(100% + 6px);max-height:min(360px,calc(var(--visible-frame,100dvh) - 110px))}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=heading] .editor-dropdown-panel{left:0;right:auto}
-  .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=insert] .editor-dropdown-panel{left:auto;right:0}
-}
+@media(max-width:700px){@layer overrides{
+    body[data-page=editor] :is(.shell .sidebar,.shell .topbar,.glass-dock){display:none}
+    body[data-page=editor] .shell .main-inner{padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+    .refined-editor .editor-title{font-size:clamp(24px,6.8vw,30px)}
+  }}

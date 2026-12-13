@@ -167,8 +167,8 @@ tokens → base → controls → dialogs → glass → pages → home → entrie
 - `scripts/build-css.mjs`（纯 Node，无依赖、不做基于正则的压缩）按清单顺序合并为 `assets/vigil.css`，每段前加 `/* ---- 源路径 ---- */` 注释。只接受 `src/styles/` 与 `vendor/codemirror/` 下的 `.css`。
 - 源模块中的资源地址一律写**项目根相对路径**（`/assets/x.webp`、`/fonts/x.ttf`）；构建时改写为相对 bundle 的路径（`x.webp`、`../fonts/x.ttf`），以支持子路径部署。引用不存在的文件会**直接失败**（用户自备字体除外，缺失时只提示并回退系统字体）；相对路径的 `url()` 被拒绝。
 - 少数规则放在比其功能更靠后的模块里，因为它必须在被它细化的那条规则之后层叠；这类规则前有注释 `/* (原功能) kept in this module: it must cascade after the rule it refines above. */`。
-- 需要压过遗留 `!important` 声明的规则放在 `@layer overrides { … }` 中：层内的 `!important` 胜过所有未分层的 `!important`，无需比拼选择器优先级。
-- `tokens.css` 首行声明层叠顺序 `@layer overrides, reset, layout, components, pages, states, accessibility`。新规则按用途入层，不再靠后置覆盖。
+- 层叠顺序由 `tokens.css` 声明：`@layer vendor, base, tuned, overrides, states`，**任何模块都不使用 `!important`**。`vendor` 是构建器包起来的 CodeMirror 样式，`base` 是常规规则，`tuned` 是过去靠 `!important` 压过其他模块的规则，`overrides` 是组件的最终规则（如毛玻璃表面、焦点策略），`states` 是动效状态。靠后的层胜过靠前的层，与选择器优先级无关。
+- 新规则按用途入层：常规规则写进 `base`，需要压过其他模块时写进 `overrides`，并注明原因。写之前先查是否已有同选择器、同样式的更高层规则。
 - 统一样式接口在 `tokens.css` 定义：面板用 `--panel-bg / --panel-edge / --panel-shadow / --panel-radius / --panel-gap`，正文用 `--prose-size / --prose-leading / --prose-measure / --prose-spacing`，页面动效用 `--motion-page`。功能模块只引用这些变量，不直接引用 `--glass-panel-*`。
 - 修改 CSS 后执行 `npm run build:css`（或重启 `npm run dev`）。不要手改 `assets/vigil.css`。
 
