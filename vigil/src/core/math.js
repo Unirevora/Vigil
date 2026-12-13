@@ -2,14 +2,21 @@
  * KaTeX 0.x math rendering in native MathML: no external fonts required.
  * The parser/renderer is vendored locally, not loaded from the network.
  */
-import katex from '../../vendor/katex/katex.mjs';
 import {escapeHtml} from './format.js';
+let katex,pending;
+export async function loadMath(){
+  if(!pending)pending=import('../../vendor/katex/katex.mjs').then(module=>katex=module.default).catch(()=>{pending=null;return null;});
+  return pending;
+}
+if(typeof document==='undefined')await loadMath();
 
-export const KATEX_VERSION=katex.version;
+
+export const KATEX_VERSION=katex?.version;
 const OPTIONS=Object.freeze({output:'mathml',trust:false,throwOnError:false,strict:'ignore',maxExpand:500,maxSize:10});
 export function mathToHtml(latex,{displayMode=false}={}){
   const raw=String(latex??'');
   if(raw.length>12000)return `<span class="math-error" title="公式过长">${escapeHtml(raw.slice(0,100))}…</span>`;
+  if(!katex)return '<vigil-formula data-tex="'+escapeHtml(raw)+'"'+(displayMode?' block':'')+'>'+escapeHtml(raw)+'</vigil-formula>';
   try{
     return katex.renderToString(raw,{...OPTIONS,displayMode});
   }catch(error){

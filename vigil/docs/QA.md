@@ -20,7 +20,7 @@
 - **git-crypt**：`git-crypt`、`github-git-crypt`——密钥文件解析、与独立 OpenSSL AES-CTR/HMAC-SHA1 结果逐字节一致、错误密钥与篡改拒绝、`.gitattributes` 规则与提交前拦截。
 - **Markdown / 编辑器**：`math-142`、`editor-refine`、`release-170`、`editor-scroll-stability`——KaTeX、实时装饰范围、换行、H1–H6、Callout、白名单 HTML；`decorateNow` 选区命中用 for 循环（早退），`findNext` 大小写缓存。
 - **GitHub 与网络**：`github*`、`hotfix-network-155`、`repair-155-integration`——SHA 写入与冲突、匿名 / 令牌隔离、连接三阶段、备用通道、浏览器链路诊断、fetch 生命周期、HTTP CONNECT 与 SOCKS5（本地模拟 TLS 上游，临时 CA 不随项目交付）、诊断 CLI。
-- **界面契约**：`ui-reference`、`appearance-*`、`chronicle-154`、`release-15x`、`release-171`、`release-173`、`visual-polish-176`、`release-177`、`tab-indicator`、`subpath-deploy`——读取 CSS 与视图源码，检查统一标签、器透纸温与毛玻璃范围、夜间墨玉罗盘与单色源、编年分卷眉与卷首卡、竖排书耳与节气签、精微字法与铅印栏花、大纲行为、落笔退隐与展信转场、子路径与 CSS 地址换算、代理锁、`package.json` / 侧栏 / 关于页 / 诊断的版本号一致。
+- **界面契约**：`ui-reference`、`appearance-*`、`chronicle-154`、`release-15x`、`release-171`、`release-173`、`visual-polish-176`、`release-177`、`release-180`、`entries-180`、`writing`、`fonts`、`tab-indicator`、`subpath-deploy`——读取 CSS 与视图源码，检查统一标签、器透纸温与毛玻璃范围、夜间墨玉罗盘与单色源、编年分卷眉与卷首卡、竖排书耳与节气签、精微字法与铅印栏花、大纲行为、落笔退隐与展信转场、子路径与 CSS 地址换算、代理锁、`package.json` / 侧栏 / 关于页 / 诊断的版本号一致。`release-180` 另外检查统一样式接口、按需加载与 `main.js` 的职责拆分；`entries-180` 检查目录分页与索引失效；`writing` 检查写作工具与共同版心；`fonts` 检查分片回退与内容摘要。
 
 CSS 契约测试应通过 `tests/support/styles.js` 读取样式：`readStyles()` 按 `scripts/style-order.json` 顺序拼接全部模块，`readStyle('tabs')` 读取单个功能模块。
 
@@ -43,7 +43,8 @@ python scripts/qa-browser.py                 # 默认不写任何文件
 VIGIL_QA_SHOTS=out python scripts/qa-browser.py   # 需要截图时指定目录
 ```
 
-- 把 `src/main.js` 的真实模块依赖与 `assets/vigil.css` 内联装配为离线页面，再用 Playwright 驱动 Chromium；GitHub API 由确定性的假 `fetch` 响应代替，**从不使用真实令牌或网络**。
+- 把 `src/main.js` 的真实模块依赖与 `assets/vigil.css` 内联装配为离线页面，再用 Playwright 驱动 Chromium；GitHub API 由确定性的假 `fetch` 响应代替，**从不使用真实令牌或网络**。静态 `import` 与按需 `import()` 都会内联；检索线程在夹具中不可用，自动走主线程回退。
+- 找不到 `/usr/bin/chromium` 时，Windows 上改用本机 Edge（`channel='msedge'`），不需要下载浏览器。
 - 在 1440 px 与 390 px 两种宽度下检查：应用加载；两个文库页签与未连接引导；连接后回到全部手记并显示仓库目录；共享阅读页渲染 Callout 与 H4；共享三态编辑器；SHA 提交与远端内容刷新；新建远端手记首次 PUT 不带 SHA；409 冲突保留本机草稿；无横向溢出；无运行时 JS 错误。
 - 修改了 CSS 后先 `npm run build:css`，因为脚本读取的是生成后的 bundle。
 - 这是离线夹具，不等于在 localhost / HTTPS 下的真实 ES Modules 加载与安全上下文验证。

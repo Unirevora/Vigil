@@ -22,17 +22,17 @@ test('外观设置区间和兼容存储键不变，0-85% 背景强度可用',()=
 test('后置样式统一变量的透明度覆盖，夜色也使用相同背景',()=>{
   const css=readStyles();
   assert.match(css,/opacity:var\(--wallpaper-alpha\)!important/);
-  assert.match(read('src/main.js'),/--paper-opacity/);
+  assert.match(read('src/controllers/appearance.js'),/--paper-opacity/);
   assert.match(css,/data-theme=night/);
   assert.match(css,/glass-lens-canvas/);
-  const js=read('src/main.js');
-  assert.match(js,/glass\?\.refresh\(\)/);
+  const js=read('src/controllers/appearance.js');
+  assert.match(js,/getGlass\(\)\?\.refresh\(\)/);
   const html=read('index.html');
   assert.ok(styleModules().indexOf('/src/styles/surfaces.css')>styleModules().indexOf('/src/styles/pages.css'));
   assert.match(html,/assets\/vigil\.css/);
 });
 test('背景场景采样与夜色的图片选择一一对应',()=>{
-  const js=read('src/main.js');
+  const js=read('src/controllers/appearance.js');
   const css=readStyles();
   for(const path of ['wallpaper-dawn-1672.webp','wallpaper-cloud-mist-2560.webp','wallpaper-garden-1672.webp','wallpaper-moonrise-1672.webp']){
     assert.ok(js.includes(path));assert.ok(css.includes(path));

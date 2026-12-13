@@ -87,9 +87,9 @@
 :root[data-theme=night] .command-result:hover{background:color-mix(in srgb,var(--appearance-accent) 20%,var(--surface-soft))!important;border-color:color-mix(in srgb,var(--appearance-accent) 36%,var(--stroke))!important}
 :root[data-theme=night] .command-result-icon{background:color-mix(in srgb,var(--appearance-accent) 18%,var(--surface-soft))!important}
 @layer overrides{
-  .modal-layer .modal{background-color:var(--glass-dialog-bg)!important;border-color:var(--glass-panel-edge)!important;box-shadow:var(--glass-panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .command-dialog{background-color:var(--glass-dialog-bg)!important;border-color:var(--glass-panel-edge)!important;box-shadow:var(--glass-panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .passphrase-dialog{background-color:var(--glass-dialog-bg)!important;border-color:var(--glass-panel-edge)!important;box-shadow:var(--glass-panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .modal-layer .modal{background-color:var(--glass-dialog-bg)!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .command-dialog{background-color:var(--glass-dialog-bg)!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .passphrase-dialog{background-color:var(--glass-dialog-bg)!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .modal-layer .modal{background-color:var(--surface)!important}
     .command-dialog{background-color:var(--surface)!important}

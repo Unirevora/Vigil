@@ -26,7 +26,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:15;bac
 /*
  * VIGIL Inkpress 1.4 — high-fidelity site styling based on the user's supplied
  * Chinese vintage reference. Real DOM controls and content remain interactive.
- * Reference artwork is confined to /assets/typewriter-still-life.png and the
+ * Reference artwork is confined to /assets/typewriter-still-life.webp and the
  * small decorative motif crops; it is NOT a whole-page screenshot background.
  */
 :root{color-scheme:light;--accent:#a83f2a;--accent-soft:#f3dfca;--green:#29483d;--green-soft:#e1e4d5;--paper:#f7ead5}

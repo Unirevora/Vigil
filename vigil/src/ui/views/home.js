@@ -1,7 +1,7 @@
 import {icon} from '../icons.js';
 import {getMetrics,sortEntries} from '../../core/entries.js';
 import {almanacForDate} from '../../core/almanac.js';
-import {todayISO,escapeHtml} from '../../core/format.js';
+import {todayISO,escapeHtml,humanDate} from '../../core/format.js';
 import {entriesCards} from './entry-cards.js';
 
 /** The 1930s desk tableau is a decorative asset; all UI content stays live. */
@@ -9,9 +9,13 @@ export function homeView(state){
   const metrics=getMetrics(state.entries);
   const recent=sortEntries(state.entries).slice(0,3);
   const latest=recent[0];
+  const today=todayISO();
+  const anniversary=sortEntries(state.entries.filter(e=>e.date<today&&e.date.slice(5)===today.slice(5)))[0];
   const seasonal=almanacForDate(todayISO());
   const saved=[...(state.drafts||[])].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];
-  const continueCard=saved
+  const continueCard=anniversary
+    ? `<button class="draft-banner illustrated-slip" data-action="read" data-id="${escapeHtml(anniversary.id)}"><span class="quick-symbol">${icon("book")}</span><span class="quick-copy"><strong>那年今日 · ${escapeHtml(anniversary.title)}</strong><small>${humanDate(anniversary.date)}</small></span><span class="quick-arrow">${icon("arrow")}</span></button>`
+    : saved
     ? `<button class="draft-banner illustrated-slip" data-action="resume-draft" data-id="${escapeHtml(saved.key)}">
         <span class="quick-symbol">${icon('pen')}</span>
         <span class="quick-copy"><strong>${escapeHtml(saved.title||'未完成的手记')}</strong><small>草稿已自动保存 · 继续写</small></span>
@@ -31,16 +35,18 @@ export function homeView(state){
 
   return `<div class="home-layout">
     <section class="heritage-hero" aria-label="不眠手记首页">
-      <div class="hero-scene" aria-hidden="true"><img src="assets/typewriter-still-life.webp" alt="" draggable="false"></div>
+      <div class="hero-scene" aria-hidden="true"><img src="assets/typewriter-still-life.webp" alt="" draggable="false">
+        <div class="desk-sheet"><small>VIGIL　№ ${String(metrics.total).padStart(3,"0")}</small>
+        <strong>${escapeHtml(latest?.title||"致未写完的日子")}</strong><time>${escapeHtml(humanDate(latest?.date||today))}</time></div>
+      </div>
       <div class="heritage-copy">
-        <div class="heritage-kicker">不眠手记 <span class="kicker-dot">·</span> VIGIL</div>
-        <h1>把日子写成<br><em>铅字</em>，<br>慢慢收藏<span class="hero-title-stop">。</span></h1>
+        <div class="heritage-kicker">${new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date())}　·　VIGIL</div>
+        <h1>把日子写成<em>铅字</em>，<br>慢慢收藏<span class="hero-title-stop">。</span></h1>
         <p>让微小的时光，在字里行间留下痕迹。</p>
         <div class="hero-actions">
           <button class="btn btn-primary" data-action="new">${icon('pen')} 写下今天</button>
-          <button class="btn btn-quiet" data-action="nav" data-to="entries">翻阅手记 ${icon('arrow')}</button>
+          ${saved?`<button class="btn btn-quiet" data-action="resume-draft" data-id="${escapeHtml(saved.key)}">继续上次写作 ${icon("arrow")}</button>`:`<button class="btn btn-quiet" data-action="nav" data-to="entries">翻阅手记 ${icon('arrow')}</button>`}
         </div>
-        <div class="hero-footer"><span>PERSONAL ARCHIVE</span><span class="hero-footer-line"></span><span>一日一笺</span></div>
       </div>
     </section>
 

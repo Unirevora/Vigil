@@ -4,10 +4,6 @@
   65%{transform:scale(1.17) rotate(3deg)}
   100%{transform:scale(1) rotate(0)}
 }
-@keyframes hero-breathe{
-  from{transform:scale(1) translateY(0)}
-  to{transform:scale(1.007) translateY(-2px)}
-}
 @keyframes dialog-spring{
   0%{opacity:0;transform:translateY(18px) scale(.958)}
   72%{opacity:1;transform:translateY(-3px) scale(1.012)}
@@ -25,4 +21,13 @@
 @keyframes backdrop-exit{
   from{opacity:1}
   to{opacity:0}
+}
+
+@layer states{
+  .toast.stamped::before{content:'存';display:inline-block;margin-right:.65em;padding:.1em .28em;line-height:1.2;font-family:var(--font-display);color:var(--appearance-contrast);background:var(--green);transform:rotate(-6deg)}
+  @media(prefers-reduced-motion:no-preference){
+    :root:not([data-motion=off]) .toast.stamped::before{animation:nav-ink-pop .32s var(--vigil-spring)}
+    ::view-transition-group(manuscript){animation-duration:320ms;animation-timing-function:var(--vigil-ease)}
+    ::view-transition-group(root){animation-duration:var(--motion-page)}
+  }
 }

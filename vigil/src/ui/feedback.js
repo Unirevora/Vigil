@@ -5,10 +5,10 @@ let toastTimer;
 let modalCloseTimer;
 let activeDialog=null;
 
-export function showToast(message,{error=false}={}) {
+export function showToast(message,{error=false,stamp=false}={}) {
   const element=document.querySelector('#toast');
   element.textContent=String(message);
-  element.className=`toast show${error ? ' bad' : ''}`;
+  element.className=`toast show${stamp?' stamped':''}${error ? ' bad' : ''}`;
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>element.classList.remove('show'),3500);
 }

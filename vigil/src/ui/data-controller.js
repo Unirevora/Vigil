@@ -1,6 +1,6 @@
 import {parseImportText,downloadJson} from '../storage/transfer.js';
 import {encryptEntries,decryptEntries,isEncryptedArchive,downloadEncryptedText,MAX_ENCRYPTED_FILE_BYTES} from '../storage/encrypted-transfer.js';
-import {filterEntries} from '../core/entries.js';
+import {filterEntries,reuseEntryIndex} from '../core/entries.js';
 import {showToast,confirmDialog} from './feedback.js';
 import {requestPassphrase} from './passphrase.js';
 import {toggleTask} from '../insights/insights.js';
@@ -11,7 +11,13 @@ export function createDataController(context){
 
   function writeEntries(next){
     if(repo.readOnly){showToast('存储已保护，无法覆盖',{error:true});return false;}
-    try{state.entries=repo.save(next);state.storageError='';return true;}
+    try{
+      const previous=state.entries;
+      state.entries=repo.save(next);
+      reuseEntryIndex(previous,state.entries);
+      state.storageError='';
+      return true;
+    }
     catch(err){state.storageError=err.message;showToast(`写入失败：${err.message}`,{error:true});return false;}
   }
   function makeBackup(entries,reason,label){
@@ -21,8 +27,12 @@ export function createDataController(context){
   }
   async function favoriteEntry(id){
     const current=state.entries.find(e=>e.id===id);if(!current)return;
-    const next=state.entries.map(e=>e.id===id?{...e,favorite:!e.favorite,updatedAt:new Date().toISOString()}:e);
-    if(writeEntries(next)){render();showToast(current.favorite?'已取消收藏':'已加入收藏');}
+    // A bookmark does not edit the text or reorder notes from the same day.
+    const next=state.entries.map(e=>e.id===id?{...e,favorite:!e.favorite}:e);
+    if(writeEntries(next)){
+      if(!context.refreshFavorite?.(id))render();
+      showToast(current.favorite?'已取消收藏':'已加入收藏');
+    }
   }
   async function deleteEntry(id){
     const entry=state.entries.find(e=>e.id===id);if(!entry)return;

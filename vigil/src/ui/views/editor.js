@@ -32,7 +32,15 @@ export function editorView(state){
       <button class="text-button editor-return" data-action="leave-editor">${icon('back')} 手记</button>
       <span class="editor-document-type">${remote?'GitHub 仓库':state.editingId?'正在修改':'新手记'} <span class="small-separator">/</span> Markdown</span>
       <div class="editor-main-actions">
+        <span id="editorWordCount">${charCount(d.content)} 字</span>
         <span class="draft-status" id="draftStatus" role="status" aria-live="polite">${escapeHtml(state.draftStatus||'自动暂存')}</span>
+        <details class="editor-dropdown-menu writing-options">
+          <summary class="tool-button" title="写作选项" aria-label="写作选项">${icon('settings')}</summary>
+          <div class="editor-dropdown-panel">
+            <label><input type="checkbox" id="writingFollow">打字机滚动</label>
+            <label><input type="checkbox" id="writingHide">专注时收起工具栏</label>
+          </div>
+        </details>
         <button class="btn btn-primary" data-action="save">${icon('save')} ${remote?'提交 GitHub':'保存手记'}</button>
       </div>
     </header>
@@ -86,7 +94,7 @@ export function editorView(state){
             menuTool('编号列表','orderedList','自动编号','list-ordered'),
             menuTool('待办清单','task','可勾选的任务','list-checks')
           ].join(''))}
-          ${formatMenu('insert','插入','plus',[
+          ${formatMenu('insert','更多','plus',[
             menuTool('引用','quote','段落引用','quote'),
             menuTool('行内代码','code','简短代码','code'),
             menuTool('代码块','codeBlock','带语言标识的代码区','code-block'),
@@ -118,13 +126,19 @@ export function editorView(state){
         <button class="icon-button" data-action="find-close" aria-label="关闭查找">${icon('close')}</button>
       </div>
       <div class="unified-manuscript" id="editorUnifiedPane" data-mode="${selected}">
+        <div class="writing-selection" role="toolbar" aria-label="选区格式" hidden>
+          ${simpleTool('bold','加粗','bold')}
+          ${simpleTool('italic','斜体','italic')}
+          ${simpleTool('link','插入链接','link')}
+          ${simpleTool('strikethrough','删除线','strike')}
+        </div>
         <div class="editor-manuscript-main">
           <div id="unifiedEditorHost" class="unified-edit-host" aria-label="Markdown 写作区域"></div>
           <div id="unifiedReader" class="unified-reader article-content" ${selected==='reading'?'':'hidden'}
             aria-label="阅读模式正文"></div>
         </div>
       </div>
-      <footer class="editor-foot"><span id="editorWordCount">${charCount(d.content)} 字</span>
+      <footer class="editor-foot">
         <span>${remote?'本机自动暂存 · 提交才写入 GitHub':selected==='live'?'输入 Markdown 即时排版 · 当前行源码与效果共存':'同一稿纸 · 随时切换模式'}</span>
       </footer>
     </article>

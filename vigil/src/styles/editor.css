@@ -92,9 +92,8 @@
 .editor-mode-option.active{box-shadow:0 2px 5px rgba(38,50,37,.12)}
 .unified-manuscript{position:relative;min-width:0;overflow:hidden;margin-top:10px;border:1px solid var(--stroke-2);border-radius:12px;background:linear-gradient(140deg,rgba(255,251,240,.8),rgba(249,241,226,.65))}
 .unified-edit-host{width:100%}
-.unified-edit-host .CodeMirror{background:transparent;color:var(--ink);font:var(--reader-font-size)/var(--reader-leading) var(--font-body);letter-spacing:.015em}
+.unified-edit-host .CodeMirror{background:transparent;color:var(--ink);font:var(--prose-size)/var(--prose-leading) var(--font-body);letter-spacing:var(--prose-spacing)}
 .unified-edit-host .CodeMirror-scroll{overflow-x:hidden!important}
-.unified-edit-host .CodeMirror-lines{padding:22px 28px 50px 42px}
 .unified-edit-host .CodeMirror-line{padding:0 5px;border:0;min-height:1.7em}
 .unified-edit-host .CodeMirror-cursor{border-left:2px solid var(--appearance-accent)}
 .unified-edit-host .CodeMirror-selected{background:color-mix(in srgb,var(--appearance-accent) 17%,transparent)}
@@ -128,7 +127,6 @@
 .unified-edit-host .cm-math-display{display:block;max-width:calc(100% - 10px);margin:9px 0;padding:14px 9px;border-left:3px solid var(--appearance-accent);border-radius:4px;background:rgba(166,137,94,.075);cursor:text;overflow-x:auto;text-align:center}
 .unified-reader[hidden]{display:none!important}
 .unified-edit-host .CodeMirror[hidden]{display:none!important}
-.unified-reader{padding:35px 45px 65px;overflow:auto;font-size:var(--reader-font-size);line-height:var(--reader-leading);background:transparent}
 .unified-reader h1{font-family:var(--font-display)}
 .unified-reader h2{font-family:var(--font-display)}
 .unified-reader h3{font-family:var(--font-display)}
@@ -137,11 +135,6 @@
 :root[data-theme="night"] .unified-toolbar{background:rgba(168,164,126,.06)}
 :root[data-theme="night"] .editor-mode-switch{background:var(--surface-soft)}
 :root[data-theme="night"] .cm-math-inline{background:rgba(213,198,166,.1)}
-@media (max-width:1020px){
-  .unified-toolbar{gap:10px;align-items:stretch}
-  .unified-toolbar .format-tools{flex:1 1 100%;justify-content:center}
-  .editor-mode-switch{margin:auto}
-}
 @media (max-width:640px){
   .unified-paper{padding:16px 11px 14px}
   .unified-toolbar{padding:8px 5px}
@@ -151,8 +144,6 @@
   .editor-mode-option{flex:1;padding:8px 6px;min-height:36px}
   .editor-mode-option svg{width:14px;height:14px}
   .editor-mode-option span{font-size:11px}
-  .unified-edit-host .CodeMirror-lines{padding:21px 12px 40px 21px}
-  .unified-reader{padding:27px 19px}
 }
 @media (prefers-reduced-motion:reduce){
   .editor-mode-option{transition:none!important}
@@ -211,15 +202,15 @@
 .refined-editor .editor-mode-option{gap:5px}
 .refined-editor .editor-mode-option.active{background:var(--user-primary-bg,var(--green));color:var(--appearance-contrast)}
 .refined-editor .editor-mode-option svg{width:14px;height:14px}
-.refined-editor .unified-manuscript{margin:15px 0 0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible}
-.refined-editor .unified-edit-host .CodeMirror{font:var(--reader-font-size)/1.85 var(--font-body);background:transparent;color:var(--ink)}
+.refined-editor .unified-manuscript{margin:10px 0 0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible}
+.refined-editor .unified-edit-host .CodeMirror-lines{padding:max(12px,var(--cursor-space,0px)) 0 max(24px,var(--cursor-space,0px))}
 .refined-editor .unified-edit-host .CodeMirror-scroll{overflow-x:hidden!important}
-.refined-editor .unified-edit-host .CodeMirror-line{padding:0 6px;line-height:1.85;min-height:1.6em}
+.refined-editor .unified-edit-host .CodeMirror-line{padding:0 6px;line-height:var(--prose-leading);min-height:1.6em;line-break:strict}
 /* Hide the HOST too: the old CodeMirror wrapper alone was hidden, while
  * its parent still reserved 510px and pushed Reading content far down. */
 #editorUnifiedPane[data-mode="reading"] .unified-edit-host{display:none!important;min-height:0!important;height:0!important}
 #editorUnifiedPane[data-mode="reading"] .unified-reader{display:block!important}
-.refined-editor .unified-reader{line-height:1.85;letter-spacing:.012em;text-autospace:normal;hanging-punctuation:first allow-end;line-break:strict;font-kerning:normal}
+.refined-editor .unified-reader{padding:12px 6px 24px}
 /* Brush-to-paper quietude: chrome gently recedes while actively typing, restoring instantly on pointer/focus. */
 .refined-editor :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){transition:opacity .42s var(--vigil-ease)}
 .refined-editor.is-typing :is(.editor-topline,.editor-properties,.unified-toolbar,.editor-outline-handles,.editor-foot){opacity:.44}
@@ -274,9 +265,6 @@
   .refined-editor .format-tools{width:100%;justify-content:space-around;gap:0}
   .refined-editor .editor-mode-switch{width:100%;justify-content:space-between}
   .refined-editor .editor-mode-option{flex:1;justify-content:center}
-  .refined-editor .unified-reader{padding:24px 3px 25px}
-  .refined-editor .unified-edit-host .CodeMirror-lines{padding:21px 2px 26px 0}
-  .refined-editor .unified-edit-host .CodeMirror{font-size:15px}
   .refined-editor .editor-foot span:last-child{display:none}
   .editor-properties .editor-meta-line{gap:10px}
   .editor-properties .editor-meta-line .tag-label{flex-basis:100%}
@@ -286,14 +274,13 @@
   .refined-editor .tool-button{width:29px;height:30px;min-height:30px;padding:5px}
   .refined-editor .tool-button svg{width:15px;height:15px}
   .editor-topline .btn{padding-inline:11px}
-  .editor-main-actions .draft-status{display:none}
+
 }
 @media (prefers-reduced-motion:reduce){
   .refined-editor *{transition:none!important;animation:none!important}
 }
 .refined-editor .cm-live-list .cm-variable-2{color:var(--ink-2)!important}
 .refined-editor .cm-live-list .cm-link{color:var(--ink-2)!important}
-.refined-editor .unified-reader{max-width:880px}
 .refined-editor .editor-toolbar-slim{gap:14px;padding:8px 10px;align-items:center}
 .refined-editor .editor-tool-groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .refined-editor .editor-tool-cluster{display:flex;align-items:center}
@@ -333,9 +320,9 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .refined-editor .toolbar-separator{background:var(--stroke);height:18px;margin:0 3px}
 .refined-editor .editor-dropdown-menu{position:relative;flex:0 0 auto}
 .refined-editor .editor-dropdown-menu summary{width:auto;min-width:83px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.refined-editor .editor-dropdown-menu summary>svg:last-child{width:12px;height:12px;opacity:.65;transition:transform .26s var(--vigil-ease)}
+.refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{width:12px;height:12px;opacity:.65;transition:transform .26s var(--vigil-ease)}
 .refined-editor .editor-dropdown-menu[open] summary{color:var(--appearance-accent);background:var(--surface-soft);border-color:var(--stroke)}
-.refined-editor .editor-dropdown-menu[open] summary>svg:last-child{transform:rotate(180deg)}
+.refined-editor .editor-dropdown-menu[open] summary>.editor-menu-chevron{transform:rotate(180deg)}
 .refined-editor .editor-dropdown-menu[open] .editor-dropdown-panel{animation:editor-menu-reveal .2s var(--vigil-ease)}
 @keyframes editor-menu-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .refined-editor .text-tool-button span{font-size:12px;letter-spacing:.02em;font-weight:600}
@@ -352,11 +339,8 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .refined-editor .editor-mode-switch{gap:2px;border-radius:10px;padding:3px;flex:none}
 .refined-editor .editor-mode-option{border-radius:8px;min-height:33px;padding:6px 10px;font-size:11px}
 .refined-editor .editor-mode-option.active{box-shadow:0 1px 5px rgba(25,48,43,.08)}
-.refined-editor .unified-manuscript{margin-top:13px}
-.refined-editor .unified-edit-host .CodeMirror-lines{padding:20px 5px 24px}
-.refined-editor .unified-reader{padding:22px 5px 27px}
 .refined-editor .unified-reader > :last-child{margin-bottom:0!important}
-.refined-editor .editor-foot{padding-top:11px}
+.refined-editor .editor-foot{padding-top:9px;justify-content:flex-end}
 @media (max-width:900px){
   .refined-editor .unified-toolbar{top:auto;position:relative;z-index:14}
   .refined-editor .editor-paper{padding:24px 25px 17px}
@@ -371,23 +355,20 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
   .refined-editor .editor-title{font-size:30px;padding:3px 0 9px}
   .refined-editor .editor-properties{padding-bottom:10px}
   .refined-editor .editor-prop-summary{font-size:10px}
-  .refined-editor .editor-toolbar-slim{position:relative;top:auto;display:flex;align-items:stretch;flex-direction:column;flex-wrap:nowrap;gap:8px;margin-top:11px;padding:7px;border-radius:12px}
-  .refined-editor .format-tools.editor-tool-groups{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+
+
   .refined-editor .editor-tool-cluster{gap:2px}
   .refined-editor .tool-button{min-width:38px;width:38px;height:38px;min-height:38px;padding:8px}
   .refined-editor .editor-dropdown-menu summary{width:auto;min-width:71px;height:38px;min-height:38px;padding:0 7px;gap:5px}
   .refined-editor .editor-dropdown-menu{position:static}
   .refined-editor .editor-dropdown-menu summary svg{height:15px;width:15px}
-  .refined-editor .editor-dropdown-menu summary svg:last-child{height:11px;width:11px}
+  .refined-editor .editor-dropdown-menu summary .editor-menu-chevron{height:11px;width:11px}
   .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
   .refined-editor .editor-history-tools{margin-left:auto}
   .refined-editor .editor-mode-switch{width:100%;padding:3px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .refined-editor .editor-mode-option{min-width:0;min-height:36px;padding:6px 7px;font-size:11px}
   .refined-editor .editor-dropdown-panel{width:min(245px,calc(100vw - 50px));top:calc(100% + 6px);left:0;right:auto;max-height:min(340px,55dvh);z-index:75}
   .refined-editor .editor-dropdown-menu[data-menu="insert"] .editor-dropdown-panel{left:auto;right:0}
-  .refined-editor .unified-edit-host .CodeMirror{font-size:15px}
-  .refined-editor .unified-edit-host .CodeMirror-lines{padding:18px 1px 24px}
-  .refined-editor .unified-reader{padding:15px 2px 20px}
   .refined-editor .editor-foot{padding-top:10px}
 }
 @media (max-width:390px){
@@ -396,10 +377,10 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
   .refined-editor .editor-dropdown-menu summary{min-width:65px;padding:0 5px;gap:3px}
   .refined-editor .editor-dropdown-menu summary span{font-size:11px}
   .refined-editor .editor-history-tools{margin-left:0}
-  .refined-editor .draft-status{display:none}
+
 }
 @media (prefers-reduced-motion:reduce){
-  .refined-editor .editor-dropdown-menu summary>svg:last-child{transition:none!important}
+  .refined-editor .editor-dropdown-menu summary>.editor-menu-chevron{transition:none!important}
   .refined-editor .tool-button{transition:none!important}
   .refined-editor .editor-menu-item{transition:none!important}
 }
@@ -441,12 +422,12 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .cm-live-styled.font-serif{font-family:serif}
 .cm-live-styled.font-accent{color:var(--appearance-accent)}
 @layer overrides{
-  .refined-editor :is(.unified-toolbar,.editor-dropdown-panel,.editor-outline-sidebar){border-color:var(--glass-panel-edge)!important;box-shadow:var(--glass-panel-shadow)!important}
+  .refined-editor :is(.unified-toolbar,.editor-dropdown-panel,.editor-outline-sidebar){border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important}
   /* A blurred toolbar would form a backdrop root and stop its menus blurring the manuscript.
      Keep its glass on a sibling underlay, just like the paper surface. */
-  .refined-editor .unified-toolbar{isolation:isolate;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .refined-editor .unified-toolbar{box-shadow:var(--panel-shadow)!important;isolation:isolate;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .refined-editor .unified-toolbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
-  .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--glass-panel-bg)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--panel-bg)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
   .refined-editor .editor-dropdown-panel{background-color:var(--glass-menu-bg)!important}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface)!important}
@@ -454,7 +435,6 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
   @media (prefers-reduced-transparency:reduce){
     .refined-editor :is(.editor-dropdown-panel,.editor-outline-sidebar),.refined-editor .unified-toolbar::before{background-color:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   }
-      .refined-editor .unified-manuscript{margin-top:14px!important}
   }
 
 .cm-live-hr{display:block;height:0;border-top:1px solid var(--stroke,rgba(125,123,101,.4));margin:.8em 0;width:100%}
@@ -468,7 +448,7 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .editor-stage > .editor-paper{grid-column:1;grid-row:1;min-width:0;min-height:0}
 .refined-editor .editor-outline-sidebar{grid-column:2;grid-row:1;align-self:start;justify-self:end;position:relative;z-index:20;display:flex;justify-content:flex-end;box-sizing:border-box;width:46px;height:var(--outline-tab-h);margin:var(--outline-tab-top) -12px 0 0;overflow:hidden;border:1px solid var(--stroke);border-radius:14px;background:var(--surface);box-shadow:var(--vigil-soft-shadow);
   transition:width .52s var(--outline-ease),height .52s var(--outline-ease),margin .52s var(--outline-ease),border-radius .52s var(--outline-ease)}
-.refined-editor .editor-outline-sidebar:not(.is-open){box-shadow:inset 7px 0 10px -7px rgba(24,36,32,.22),var(--glass-panel-shadow)!important}
+.refined-editor .editor-outline-sidebar:not(.is-open){box-shadow:inset 7px 0 10px -7px rgba(24,36,32,.22),var(--panel-shadow)!important}
 .refined-editor .editor-outline-sidebar.is-open{width:var(--outline-width);height:100%;margin:0;border-radius:var(--radius-lg,20px)}
 .editor-outline-handles{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .2s ease .08s}
 .refined-editor .editor-outline-sidebar.is-open .editor-outline-handles{opacity:0;pointer-events:none;transition-delay:0s}
@@ -495,7 +475,7 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .refined-editor .editor-outline-item:hover{background:var(--surface-soft);color:var(--ink)}
 /* Medium viewports (laptops with sidebar open): compact toolbar & outline width so opening the
    outline never wraps the single-row toolbar or jolts the manuscript downward. */
-@media (min-width:901px) and (max-width:1280px){
+@media (min-width:701px) and (max-width:1280px){
   .editor-stage{--outline-width:228px}
   .refined-editor.outline-open .editor-stage{column-gap:12px}
   .refined-editor .editor-paper{padding:24px 22px 16px}
@@ -504,7 +484,7 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
   .refined-editor .tool-button{width:32px;height:32px;min-width:32px;min-height:32px;padding:6px}
   .refined-editor .toolbar-separator{display:none}
   .refined-editor .editor-dropdown-menu summary{min-width:0;height:32px;min-height:32px;padding:0 7px;gap:4px}
-  .refined-editor .editor-dropdown-menu summary>svg:first-child{display:none}
+  .refined-editor .editor-tool-groups summary>svg:first-child{display:none}
   .refined-editor .editor-mode-option{min-height:30px;padding:5px 8px}
   .refined-editor .editor-mode-option svg{display:none}
 }
@@ -538,7 +518,7 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
    The editor fills the viewport: title, properties and toolbar stay put while only the body
    (CodeMirror or the reading pane) scrolls. The outline window shares the same height. */
 .composer-page.refined-editor{--editor-gap:146px;display:flex;flex-direction:column;height:var(--editor-height,calc(100dvh - var(--editor-gap)));min-height:480px}
-.refined-editor .editor-topline{flex:none}
+.refined-editor .editor-topline{flex:none;position:relative;z-index:24}
 .refined-editor .editor-stage{flex:1 1 auto;min-height:0}
 .refined-editor .editor-paper{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
 .refined-editor .editor-paper > *{flex:none}
@@ -547,7 +527,7 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .refined-editor .unified-edit-host{flex:1 1 0;min-height:0}
 .refined-editor .unified-edit-host .CodeMirror{height:100%}
 .refined-editor .unified-reader{flex:1 1 0;min-height:0;max-width:none;overflow:auto;overscroll-behavior:contain}
-.refined-editor .unified-reader > *{max-width:880px;margin-inline:auto}
+.refined-editor .editor-manuscript-main{width:100%;max-width:calc(var(--prose-measure) + 12px);margin-inline:auto}
 @media (max-width:900px){.composer-page.refined-editor{--editor-gap:176px}}
 @media (max-width:680px){.composer-page.refined-editor{--editor-gap:172px}}
 .shell.zen-mode .composer-page.refined-editor{--editor-gap:20px;max-width:none}
@@ -556,3 +536,49 @@ select:focus-visible{outline:2px solid var(--appearance-accent);outline-offset:3
 .refined-editor .editor-properties summary{display:inline-flex;width:auto;max-width:100%}
 .refined-editor .editor-properties summary svg:last-child{margin-left:2px}
 .refined-editor .editor-prop-summary{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Writing options retain the same mode and history controls when the strip is tucked away. */
+.refined-editor .unified-toolbar[hidden]{display:none}
+#editorWordCount{font-size:12px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.refined-editor .writing-options{position:relative}
+.refined-editor .writing-options summary{min-width:36px;padding:6px}
+.refined-editor .editor-dropdown-menu.writing-options summary>svg{display:block;width:18px;height:18px;opacity:1}
+.refined-editor .writing-options .editor-dropdown-panel{left:auto;right:0;width:min(248px,74vw);padding:10px}
+.writing-options label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;padding:8px;color:var(--ink)}
+.writing-options input{width:16px;height:16px;accent-color:var(--appearance-accent)}
+.writing-options .editor-history-tools{justify-content:space-evenly;margin:0}
+.refined-editor .writing-options .editor-mode-switch{min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.refined-editor .writing-options .editor-mode-option{padding-inline:4px}
+.writing-selection{position:absolute;z-index:10;padding:4px;background:var(--surface);border:1px solid var(--panel-edge);box-shadow:var(--panel-shadow);border-radius:var(--radius-md)}
+.writing-selection:not([hidden]){display:flex}
+
+/* At phone widths the manuscript owns the visual viewport, including above a soft keyboard. */
+@media(max-width:700px){
+  @layer overrides{
+    body[data-page=editor] :is(.shell .sidebar,.shell .topbar,.glass-dock){display:none!important}
+    body[data-page=editor] .shell .main-inner{padding:6px 8px max(6px,env(safe-area-inset-bottom))!important}
+    .refined-editor .editor-title{font-size:clamp(24px,6.8vw,30px)!important}
+  }
+  .shell .composer-page.refined-editor{height:calc(var(--visible-frame,100dvh - 6px) - max(6px,env(safe-area-inset-bottom)));min-height:0}
+  .refined-editor .editor-topline{flex-wrap:nowrap;margin-bottom:6px;padding:0 3px}
+  .refined-editor .editor-main-actions{min-width:0;gap:6px}
+  .refined-editor .draft-status{max-width:none;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+  .refined-editor .editor-main-actions .btn,.refined-editor .editor-return{flex:none;white-space:nowrap}
+  .refined-editor .writing-options{position:static}
+  .refined-editor .writing-options .editor-dropdown-panel{max-height:calc(var(--visible-frame,100dvh) - 68px)}
+  .refined-editor .editor-paper{padding:12px 12px 8px}
+  .refined-editor .editor-title{padding:2px 34px 5px 3px}
+  .refined-editor .editor-properties{padding:0 24px 6px 3px}
+  .refined-editor .editor-properties[open]{max-height:calc(var(--visible-frame,100dvh) * .45);overflow:auto}
+  .refined-editor .editor-foot{display:none}
+  .refined-editor .editor-toolbar-slim{order:1;position:relative;top:auto;margin-top:5px;padding:3px;z-index:15}
+  .refined-editor .format-tools.editor-tool-groups{width:100%;justify-content:space-evenly;gap:0;flex-wrap:nowrap}
+  .refined-editor .editor-tool-groups>.toolbar-separator{display:none}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu{position:static}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu summary{min-width:38px;height:38px;padding:5px}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu summary :is(span,svg:last-child){display:none}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu summary svg:first-child{width:18px;height:18px}
+  .refined-editor .editor-tool-groups .editor-dropdown-panel{top:auto;bottom:calc(100% + 6px);max-height:min(360px,calc(var(--visible-frame,100dvh) - 110px))}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=heading] .editor-dropdown-panel{left:0;right:auto}
+  .refined-editor .editor-tool-groups .editor-dropdown-menu[data-menu=insert] .editor-dropdown-panel{left:auto;right:0}
+}

@@ -18,7 +18,8 @@ ROOT=Path(__file__).resolve().parent.parent
 VENDOR=['vendor/codemirror/codemirror.js','vendor/codemirror/markdown.js','vendor/codemirror/continuelist.js']
 PKG=['src/main.js']
 module_sources={}
-pattern=re.compile(r'''\bfrom\s*['"](\.{1,2}/[^'"]+)['"]''')
+# Static imports and lazy import() calls are both inlined as blob modules.
+pattern=re.compile(r'''\bfrom\s*['"](\.{1,2}/[^'"]+)['"]|\bimport\(\s*['"](\.{1,2}/[^'"]+)['"]\s*\)''')
 
 def resolve(source:str,dep:str)->str:
     if not dep.startswith('.'):
@@ -28,7 +29,8 @@ def resolve(source:str,dep:str)->str:
 def collect(module:str):
     if module in module_sources:return
     source=(ROOT/module).read_text(encoding='utf-8')
-    for dep in pattern.findall(source):collect(resolve(module,dep))
+    for match in pattern.finditer(source):
+        collect(resolve(module,match.group(1) or match.group(2)))
     module_sources[module]=source
 collect('src/main.js')
 
@@ -92,13 +94,15 @@ async def build_page(page):
     await page.evaluate('''async (modules) => {
       const urls={};
       for(const item of modules){
-        let code=item.source.replace(/(from\\s+['"])([^'"\\s]+)(['"])/g,(whole,before,dep,after)=>{
+        const mapped=(dep)=>{
           const rel=dep.split('/');const base=item.name.split('/');base.pop();
           for(const part of rel){if(part==='..')base.pop();else if(part!=='.')base.push(part)}
           const target=base.join('/');
           if(!urls[target])throw new Error('Missing blob module '+target+' from '+item.name);
-          return before+urls[target]+after;
-        });
+          return urls[target];
+        };
+        let code=item.source.replace(/(from\\s+['"])([^'"\\s]+)(['"])/g,(whole,before,dep,after)=>before+mapped(dep)+after)
+          .replace(/(import\\(\\s*['"])([^'"\\s]+)(['"]\\s*\\))/g,(whole,before,dep,after)=>before+mapped(dep)+after);
         urls[item.name]=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       }
       await import(urls['src/main.js']);
@@ -108,7 +112,10 @@ async def build_page(page):
 async def run():
     results=[]
     async with async_playwright() as p:
-      browser=await p.chromium.launch(**({'executable_path':'/usr/bin/chromium'} if Path('/usr/bin/chromium').exists() else {}),headless=True,args=['--no-sandbox'])
+      launch={'headless':True,'args':['--no-sandbox']}
+      if Path('/usr/bin/chromium').exists():launch['executable_path']='/usr/bin/chromium'
+      elif os.name=='nt':launch['channel']='msedge'
+      browser=await p.chromium.launch(**launch)
       for width in [1440,390]:
         page=await browser.new_page(viewport={'width':width,'height':950},device_scale_factor=1)
         errors=[]
@@ -142,6 +149,9 @@ async def run():
         results.append((width,'Shared 3-mode editor',await page.locator('.editor-mode-option').count()==3 and await page.locator('.github-editor-origin').count()==1))
         # Change source via CM directly so no keyboard event race across modes.
         await page.evaluate("document.querySelector('.CodeMirror').CodeMirror.setValue('# 新内容\\n\\n#### 四级章节\\n\\n> [!note] 持续记录\\n> 今天很好。')")
+        # Narrow screens keep the mode switch inside the 「更多」 writing menu.
+        if await page.locator('.writing-options .editor-mode-switch').count():
+          await page.locator('.writing-options > summary').click()
         await page.locator('[data-action="editor-mode"][data-mode="reading"]').click()
         await page.wait_for_timeout(220)
         results.append((width,'Embedded reading Callout',await page.locator('#unifiedReader .vigil-callout').count()==1))

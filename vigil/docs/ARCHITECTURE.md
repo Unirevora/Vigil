@@ -1,6 +1,6 @@
 # 架构说明 · 不眠手记 VIGIL Inkpress
 
-> 本文描述**当前代码**（`package.json` 版本 1.7.8）。它合并并取代了按版本命名的旧文档：原 `ARCHITECTURE.md`、`STRUCTURE-1.5.6.md`、`DESIGN-SYSTEM.md`、`IMPLEMENTATION.md`、`ENCRYPTED-BACKUP.md`、`REFERENCE-UI.md`、`SOURCE-ALIGNMENT.md`。产品范围与实现状态见 `PRODUCT.md`，测试方式见 `QA.md`，服务器部署见 `DEPLOY.md`。
+> 本文描述**当前代码**（`package.json` 版本 1.8.0）。它合并并取代了按版本命名的旧文档：原 `ARCHITECTURE.md`、`STRUCTURE-1.5.6.md`、`DESIGN-SYSTEM.md`、`IMPLEMENTATION.md`、`ENCRYPTED-BACKUP.md`、`REFERENCE-UI.md`、`SOURCE-ALIGNMENT.md`。产品范围与实现状态见 `PRODUCT.md`，测试方式见 `QA.md`，服务器部署见 `DEPLOY.md`。
 
 ## 1. 总体形态
 
@@ -12,7 +12,9 @@
 
 ```text
 index.html                 外壳：侧栏导航、顶栏操作、主区域、SVG 滤镜定义
-└── src/main.js            启动装配、共享 state/gh、路由、本地 actions、草稿机、render、键盘与生命周期（唯一的 DOM 协调者）
+└── src/main.js            启动装配、本地 actions 与视图挂载
+    ├── app/                共享状态、路由、按需资源、快捷键、页面生命周期
+    ├── controllers/        草稿、外观、设置、手记列表（含检索线程）、编辑器交互
     ├── core/              纯函数：条目、日期、日历、节气、Markdown、公式、安全 HTML、诊断
     ├── data/              首次运行的示例手记
     ├── storage/           localStorage 仓库、草稿、快照、JSON 与加密导入导出、占用统计
@@ -27,13 +29,16 @@ index.html                 外壳：侧栏导航、顶栏操作、主区域、SV
     └── styles/            CSS 功能模块（构建为 assets/vigil.css）
 ```
 
-`main.js` 保留启动装配、共享 `state` / `gh`、路由、草稿机、`render()`、CodeMirror 单实例、键盘与页面生命周期。本地 `actions` 与 GitHub、数据两个控制器的 `actions` 合并后由 `ui/action-dispatcher.js` 统一分发；控制器只经显式 `context` 回调协作，不反向导入 `main.js`。
+`main.js` 装配应用并挂载各视图。`app/` 分管共享状态、路由、资源、快捷键和生命周期，`controllers/` 分管草稿、外观、设置、手记列表与编辑器交互。本地 `actions` 与 GitHub、数据两个控制器的 `actions` 合并后由 `ui/action-dispatcher.js` 统一分发；控制器只经显式 `context` 回调协作，不反向导入 `main.js`。
 
-性能约定（v1.7.6 起）：
+性能约定（v1.7.6 起，v1.8.0 扩展）：
 - `applyAppearance()` 在外观签名（含主题、所有偏好键、自定义图片 URL）未变化时短路返回，不重复写入 CSS 变量。
-- 草稿改动追踪改用 `draftDirty` 布尔标志，只在 `saveDraftLocal()` 写入时做一次完整序列化。
+- 草稿改动追踪改用 `state.draftDirty` 布尔标志，只在 `saveDraftLocal()` 写入时做一次完整序列化。
 - 手记列表筛选条件变化时直接调用 `refreshList()`，不触发整页 `render()`。
 - 字体栈常量（`FONT_STACKS`）与设置单位映射（`SETTING_UNITS`）提升为模块级常量，不在每次外观应用时重建。
+- CodeMirror 由 `app/resources.js` 在进入编辑器前按需加载，指针移到或聚焦「写下今天 / 编辑 / 继续草稿」时预加载；KaTeX 由 `core/math.js` 的 `loadMath()` 在首次渲染公式或运行诊断时加载。加载失败时编辑器给出提示，公式保留原文。
+- 手记派生数据（`entryWords`、`entrySummary`、检索用小写文本）缓存在 `core/entries.js` 的 `WeakMap` 中，正文变化即失效；导入同 id、同时间戳但正文不同的条目也会失效。
+- 500 篇以上的关键词与待办筛选在 `controllers/entries-worker.js` 模块线程中执行，线程不可用或出错时回退到主线程。
 
 ## 2. 源码模块
 
@@ -86,7 +91,7 @@ index.html                 外壳：侧栏导航、顶栏操作、主区域、SV
 - `ui/github-controller.js`：GitHub 连接、目录与文件、代理诊断、提交、git-crypt 文件和密钥操作；公开统一编辑器提交、旧 GitHub 视图保存、代理状态及文件处理入口。
 - `ui/data-controller.js`：正式手记写入与快照、收藏/删除、导入导出、示例清理、备份和草稿运维、任务回写；持有导入模式标记，不向存储写口令。
 - `ui/`：`command-palette.js`（Ctrl/⌘+K 本地检索与跳转）、`passphrase.js`（临时口令弹窗，关闭即清空）、`feedback.js`（toast 与确认框）、`motion.js`（WAAPI 进场动画与专注切换的书写台位置、宽高过渡；不缩放文字，服从动效偏好）、`themed-select.js`（自绘浮层下拉，原生 `<select>` 仍是状态源与无障碍基础）、`tab-indicator.js`（所有 `.vigil-tabs` 共用的滑动下划线，重渲染后用 WAAPI 从旧位置动画到新位置）、`almanac-controller.js`（节气盘拖拽/滚轮/键盘，空闲 3 秒回到今天）、`icons.js`。
-- `ui/views/`：`home`、`entries`（本地手记 / GitHub 仓库两个同级页签）、`entry-cards`、`editor`、`reader`、`chronicle`（日历与风物合页，内嵌 `calendar` 与 `almanac`）、`insights`、`github`、`settings`（外观 / 排版 / 数据 / 关于四个页签，`SETTINGS_TABS` 共用于视图、路由与键盘导航）、`data`、`about`、`page-heading`（每页唯一主标题组件）、`hero-paper`。`index.js` 导出视图表，旧视图名仍可作为别名渲染。
+- `ui/views/`：`home`、`entries`（本地手记 / GitHub 仓库两个同级页签）、`entry-cards`、`editor`、`reader`、`chronicle`（日历与风物合页，内嵌 `calendar` 与 `almanac`）、`insights`、`github`、`settings`（外观 / 排版 / 数据 / 关于四个页签，`SETTINGS_TABS` 共用于视图、路由与键盘导航）、`data`、`about`、`page-heading`（每页唯一主标题组件）。`index.js` 导出视图表，旧视图名仍可作为别名渲染。
 
 ## 3. 数据与存储
 
@@ -163,6 +168,8 @@ tokens → base → controls → dialogs → glass → pages → home → entrie
 - 源模块中的资源地址一律写**项目根相对路径**（`/assets/x.webp`、`/fonts/x.ttf`）；构建时改写为相对 bundle 的路径（`x.webp`、`../fonts/x.ttf`），以支持子路径部署。引用不存在的文件会**直接失败**（用户自备字体除外，缺失时只提示并回退系统字体）；相对路径的 `url()` 被拒绝。
 - 少数规则放在比其功能更靠后的模块里，因为它必须在被它细化的那条规则之后层叠；这类规则前有注释 `/* (原功能) kept in this module: it must cascade after the rule it refines above. */`。
 - 需要压过遗留 `!important` 声明的规则放在 `@layer overrides { … }` 中：层内的 `!important` 胜过所有未分层的 `!important`，无需比拼选择器优先级。
+- `tokens.css` 首行声明层叠顺序 `@layer overrides, reset, layout, components, pages, states, accessibility`。新规则按用途入层，不再靠后置覆盖。
+- 统一样式接口在 `tokens.css` 定义：面板用 `--panel-bg / --panel-edge / --panel-shadow / --panel-radius / --panel-gap`，正文用 `--prose-size / --prose-leading / --prose-measure / --prose-spacing`，页面动效用 `--motion-page`。功能模块只引用这些变量，不直接引用 `--glass-panel-*`。
 - 修改 CSS 后执行 `npm run build:css`（或重启 `npm run dev`）。不要手改 `assets/vigil.css`。
 
 ### 设置组织
@@ -184,11 +191,12 @@ tokens → base → controls → dialogs → glass → pages → home → entrie
 - **器透纸温分工**：清透毛玻璃（含镜面内高光）用于导航、顶栏操作控件、搜索、弹层，以及卡片、筛选栏、首页统计、日历/节气面板、线索卡、GitHub 面板、设置面板、编辑工具栏、大纲、翻页/回响卡、空状态面板与对话框；**长文阅读稿纸、写作稿纸与节令短笺采用温润哑光棉纸与自然柔影**（`--paper-matte-bg`、`--paper-sheet-edge`、`--paper-sheet-shadow`；稿纸底衬画在 `::before` 底层以保护固定定位后代）。浏览器不支持 `backdrop-filter` 或系统开启「减少透明度」时回退为实色。
 - **散文书页、编年版式与精微字法**：阅读稿纸的天头（`.reading-header` 含左侧朱砂短镇线书眉）、正文与页脚共享同一 `--reading-measure` 版心轴线，普通引用块采用无底色左竖线文学书摘排法；「全部手记」本地列表按年月输出四时月令分卷眉，首篇手记跨两列展示卷首导读，所有卡片摘要统一使用 `--font-body` 正文字体；节气面板、三候签与编辑器右缘书耳采用局部 `writing-mode: vertical-rl` 竖排点缀；正文启用 `text-autospace: normal`、`hanging-punctuation` 与 `line-break: strict`。
 - **动效与转场**：`--vigil-ease`、`--vigil-spring: cubic-bezier(.2,1.22,.31,1)`；`ui/motion.js` 提供纸片入场、编辑器专注帧过渡与卡片↔稿纸同步 FLIP 展卷过渡（`captureMotionRect` + `animatePaperUnfold`，不阻塞同步 `render()`）；编辑器连续敲字时触发 `.is-typing` 柔和退隐周边栏位；弹层具备约 150 ms 轻柔退场；始终服从 `prefers-reduced-motion` 与动效开关。
-- **主题色与圆角标尺**：`--appearance-accent` 是唯一色源，运行时由 `main.js` 同步写入 `--accent`、`--accent-soft`、`--green`、`--green-soft`、侧栏 `--sidebar-glass-*` 与 `--glass-material`；节气选中项、线索回顾卡与命令面板高亮均由其混色派生。圆角统一收敛为 `--radius-sm`（10px）、`--radius-md`（14px）、`--radius-lg`（20px）、`--radius-pill`（999px）四级。六种预设：朱砂 `#a83f2a`（默认）、松绿、黛蓝、铜金、梅紫、墨青，也可自选色；侧栏可固定为经典墨色。夜间侧栏为中性石墨（`#26272c → #191a1f`），节气盘同步切换为夜间墨玉色阶。
+- **主题色与圆角标尺**：`--appearance-accent` 是唯一色源，运行时由 `controllers/appearance.js` 同步写入 `--accent`、`--accent-soft`、`--green`、`--green-soft`、侧栏 `--sidebar-glass-*` 与 `--glass-material`；节气选中项、线索回顾卡与命令面板高亮均由其混色派生。圆角统一收敛为 `--radius-sm`（10px）、`--radius-md`（14px）、`--radius-lg`（20px）、`--radius-pill`（999px）四级。六种预设：朱砂 `#a83f2a`（默认）、松绿、黛蓝、铜金、梅紫、墨青，也可自选色；侧栏可固定为经典墨色。夜间侧栏为中性石墨（`#26272c → #191a1f`），节气盘同步切换为夜间墨玉色阶。
 - **夜间**：`:root[data-theme=night]` 整套覆盖（背景 `#191b20`、纸面 `#30333a`、墨字 `#f2f1ed`），卡片背景与文字成对设置，不使用霓虹色。
 - **标签页**：「全部手记」「日历与风物」「设置」统一为一种样式：无背景高亮，选中项是 4 px 圆角主题色下划线（`--vigil-tab-bar`），由 `tab-indicator.js` 滑动。
 - **标题**：每页一个 `h1.page-title`，`--page-title-size` 桌面 `clamp(36px,3.35vw,52px)`、≤900px `clamp(34px,5.3vw,43px)`、≤640px `clamp(31px,8.2vw,38px)`，行高 1.14，字重 600。顶栏不重复页面名。
 - **字体**：`--font-display`（`VigilTitle` = `fonts/titlefont.ttf`，回退宋体）、`--font-body`（`VigilText` = `fonts/textfont.ttf`，回退苹方/雅黑）、`--font-typed`（等宽）。字体文件由用户自备，不随源码分发（见 `fonts/README.md`、`scripts/restore-fonts.py`）。
+- **字体分片**：`npm run build:css` 在本机有原始字体时，用 `scripts/subset-fonts.py` 生成 `fonts/subsets/`（不提交 Git）。Node 服务把有效分片的 `@font-face` 写进返回的 CSS，文件名带内容摘要并缓存一年；没有分片或纯静态托管时仍用原始 TTF。
 - **动效**：`--vigil-ease`、`--vigil-spring: cubic-bezier(.2,1.22,.31,1)`；设置中可选轻盈回弹 / 更克制 / 关闭；始终服从 `prefers-reduced-motion`。
 - **布局**：侧栏 `--sidebar-width: clamp(226px,15.9vw,270px)`，折叠 `--sidebar-closed: 79px`；≤900px 侧栏收为顶部并可折叠，底部有快捷导航；工作区最大宽度 `--workspace-max-width`（用户可调）。编辑器大纲收起时为稿纸右缘的小标签，展开后与稿纸等高；桌面端占第二列并让稿纸收窄，≤900px 浮在稿纸右侧。专注模式隐藏侧栏与顶栏，沿用工作区宽度、解除稿纸额外上限；左右留白 `clamp(8px,1.5vw,24px)`，上下各 10px（底部至少为设备安全区）。`fitEditorFrame()` 按实际位置与底部内边距计算高度，标题与工具栏固定，只有正文滚动。验证宽度 320 / 390 / 768–810 / 1024 / 1440 / 1672 px，不允许横向溢出。
 
@@ -224,6 +232,7 @@ tokens → base → controls → dialogs → glass → pages → home → entrie
 | `deploy.mjs`（+ 根目录 `deploy.cmd`） | 一键部署与健康检查，见 `DEPLOY.md` |
 | `qa-browser.py` | 离线 Chromium 回归，见 `QA.md` |
 | `restore-fonts.py` / `pack-with-local-fonts.py` | 恢复 / 打包用户自备字体 |
+| `font-assets.mjs` / `subset-fonts.py` | 生成并校验 WOFF2 字体分片，供构建与 Node 服务使用 |
 
 服务器部署时设置 `VIGIL_PROXY_LOCK=1`：代理设置对所有访客共享且指向服务器本机，因此锁定为直连，页面无法修改。
 

@@ -143,7 +143,7 @@ test('v1.7.7：草稿回退原稿自动清理、桌面顶栏去重、编辑器�
   const shell=readStyle('shell');
   const editor=readStyle('editor');
   const main=read('src/main.js');
-  assert.match(main,/if\(signature===state\.originalDraft\)\{[\s\S]*?drafts\.remove\(draftKey\(\)\)/);
+  assert.match(read('src/controllers/drafts.js'),/if\(signature===state\.originalDraft\)\{[\s\S]*?drafts\.remove\(draftKey\(\)\)/);
   assert.match(shell,/@media \(min-width:901px\)\{\s*html body \.topbar \.header-settings\{display:none!important\}/);
   assert.match(editor,/\.refined-editor\.is-typing :is\(\.editor-topline,\.editor-properties,\.unified-toolbar,\.editor-outline-handles,\.editor-foot\)\{opacity:\.44\}/);
   assert.match(main,/function enterTypingQuietude\(\)/);

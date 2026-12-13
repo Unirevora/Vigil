@@ -88,7 +88,7 @@ test('v1.7.1: 大纲与稿纸同排，收起为右缘小标签，展开为纵向
   assert.match(css,/\.refined-editor\.outline-open \.editor-stage\{grid-template-columns:minmax\(0,1fr\) var\(--outline-width\)/);
   assert.match(css,/transition:grid-template-columns \.52s/);
   assert.doesNotMatch(css,/editor-outline-scrim|data-outline-open|editor-manuscript-layout\{display:grid/);
-  assert.match(read('src/main.js'),/toggleAttribute\('inert',!state\.editorOutlineOpen\)/);
+  assert.match(read('src/controllers/editor.js'),/toggleAttribute\('inert',!state\.editorOutlineOpen\)/);
 });
 
 test('v1.7.1: package.json、侧栏、关于页与诊断使用同一版本号',()=>{
@@ -99,7 +99,7 @@ test('v1.7.1: package.json、侧栏、关于页与诊断使用同一版本号',(
 });
 
 test('编辑器固定在视口内：标题与工具栏不动，只有正文滚动；大纲与稿纸等高',()=>{
-  const css=readStyles(),main=read('src/main.js');
+  const css=readStyles(),main=read('src/controllers/editor.js');
   assert.match(css,/\.composer-page\.refined-editor\{[^}]*height:var\(--editor-height/);
   assert.match(css,/\.refined-editor \.unified-reader\{flex:1 1 0;min-height:0;[^}]*overflow:auto/);
   assert.match(css,/\.refined-editor \.unified-edit-host \.CodeMirror\{height:100%\}/);

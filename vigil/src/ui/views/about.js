@@ -26,9 +26,9 @@ export function aboutPanel(state){
     </section>
     <section class="about-section">
       <div class="about-section-heading">${icon('spark')} <h3>当前版本</h3></div>
-      <div class="about-release"><span>01</span><div><strong>侧栏设置入口</strong><small>桌面从侧栏右下角打开设置，窄屏从顶栏打开。</small></div></div>
-      <div class="about-release"><span>02</span><div><strong>暗色毛玻璃浮层</strong><small>设置在当前页面上方展开，背景随面板的开合渐暗或恢复。</small></div></div>
-      <div class="about-release"><span>03</span><div><strong>回到手头的稿纸</strong><small>关闭设置后回到原页面，写作中的选区与撤销历史继续保留。</small></div></div>
+      <div class="about-release"><span>01</span><div><strong>统一的样式接口</strong><small>面板、正文与动效各用一组变量，改一处即可同步全站。</small></div></div>
+      <div class="about-release"><span>02</span><div><strong>更轻的首页</strong><small>字体分片、按需加载编辑器与公式库，首页打开更快。</small></div></div>
+      <div class="about-release"><span>03</span><div><strong>目录与专注写作</strong><small>手记可切换文集与目录视图，编辑器支持打字机滚动和收起工具栏。</small></div></div>
     </section>
     <section class="about-section">
       <div class="about-section-heading">${icon('info')} <h3>本地环境检查</h3></div>

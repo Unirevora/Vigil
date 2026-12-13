@@ -1,3 +1,4 @@
+@layer overrides, reset, layout, components, pages, states, accessibility;
 /* Design tokens: fonts, colour and spacing variables, light/night themes. */
 @font-face{font-family:VigilTitle;src:url("/fonts/titlefont.ttf") format("truetype");font-display:swap}
 @font-face{font-family:VigilText;src:url("/fonts/textfont.ttf") format("truetype");font-display:swap}
@@ -58,8 +59,8 @@
    Rules that must win over them live in @layer overrides:
    an !important declaration inside a cascade layer beats every unlayered !important
    declaration, regardless of selector specificity — no specificity arms race. */
-:root{--vigil-tab-bar:4px;--glass-panel-alpha:calc(var(--paper-opacity,91%) * .74);--glass-panel-bg:color-mix(in srgb,var(--surface) var(--glass-panel-alpha),transparent);--glass-panel-blur:blur(22px) saturate(1.45);--glass-paper-bg:color-mix(in srgb,var(--surface) calc(var(--paper-opacity,91%) * .86),transparent);--glass-panel-edge:rgba(255,255,255,.62);--glass-panel-shadow:0 12px 32px rgba(31,49,44,.07),inset 0 1px rgba(255,255,255,.7)}
-:root[data-theme=night]{--glass-panel-alpha:calc(var(--paper-opacity,91%) * .8);--glass-panel-edge:rgba(255,255,255,.1);--glass-panel-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07)}
+:root{--vigil-tab-bar:4px;--glass-panel-alpha:calc(var(--paper-opacity,91%) * .74);--glass-panel-bg:color-mix(in srgb,var(--surface) var(--glass-panel-alpha),transparent);--glass-panel-blur:blur(22px) saturate(1.45);--glass-paper-bg:color-mix(in srgb,var(--surface) calc(var(--paper-opacity,91%) * .86),transparent);--glass-panel-edge:rgba(255,255,255,.62);--glass-panel-shadow:0 4px 18px rgba(31,49,44,.045),inset 0 1px rgba(255,255,255,.7)}
+:root[data-theme=night]{--glass-panel-alpha:calc(var(--paper-opacity,91%) * .8);--glass-panel-edge:rgba(255,255,255,.1);--glass-panel-shadow:0 6px 20px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.07)}
 
 /* Dialogs sit on a dark scrim: a thinner glass would mix with it into muddy grey and
    wash out the text, so they use a denser glass than cards and panels. */
@@ -72,3 +73,16 @@
 /* Matte cotton paper vs optical liquid glass: warm non-specular edges and soft natural elevation. */
 :root{--paper-matte-bg:color-mix(in srgb,var(--surface) calc(var(--paper-opacity,91%) * .96),transparent);--paper-sheet-edge:color-mix(in srgb,var(--stroke) 86%,rgba(255,255,255,.5));--paper-stack-sheet:color-mix(in srgb,var(--surface-soft) 94%,var(--stroke));--paper-sheet-shadow:0 1px 2px rgba(24,38,34,.025),0 18px 46px rgba(24,38,34,.058)}
 :root[data-theme=night]{--paper-matte-bg:color-mix(in srgb,var(--surface) calc(var(--paper-opacity,91%) * .96),transparent);--paper-sheet-edge:rgba(255,255,255,.085);--paper-stack-sheet:#272a31;--paper-sheet-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 22px 52px rgba(0,0,0,.3)}
+
+:root{
+  --panel-bg:var(--glass-panel-bg);
+  --panel-shadow:var(--glass-panel-shadow);
+  --panel-edge:var(--glass-panel-edge);
+  --panel-radius:var(--radius-md);
+  --panel-gap:clamp(10px,1vw,16px);
+  --prose-size:var(--reader-font-size,18px);
+  --prose-leading:var(--reader-leading,1.9);
+  --prose-measure:700px;
+  --prose-spacing:.025em;
+  --motion-page:220ms;
+}

@@ -20,8 +20,8 @@ html:has(.settings-layer.is-open){overflow:hidden}
 .settings-window{
   position:relative;width:min(100%,880px);min-width:0;
   height:min(740px,calc(100dvh - 2 * var(--settings-inset)));
-  border:1px solid var(--glass-panel-edge);border-radius:var(--radius-lg);
-  background:var(--surface);color:var(--ink);box-shadow:var(--glass-panel-shadow),0 24px 65px rgba(0,0,0,.24);
+  border:1px solid var(--panel-edge);border-radius:var(--radius-lg);
+  background:var(--surface);color:var(--ink);box-shadow:var(--panel-shadow),0 24px 65px rgba(0,0,0,.24);
   translate:-12px 14px;scale:.98;opacity:0;transform-origin:bottom left;
   transition:translate var(--settings-duration) var(--vigil-ease),scale var(--settings-duration) var(--vigil-ease),opacity var(--settings-duration) var(--vigil-ease);
 }

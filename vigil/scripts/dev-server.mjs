@@ -3,6 +3,9 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {applyFontStyles,loadFontStyles} from './font-assets.mjs';
+const fontStyles=loadFontStyles();
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const port=Number(process.env.PORT||5173);
 const contentTypes={
@@ -27,9 +30,20 @@ createServer(async(req,res)=>{
     if(file===resolve(root,'index.html')){
       bytes=Buffer.from(bytes.toString('utf8').replace('</head>','  <meta name="vigil-relay" content="same-origin">\n</head>'),'utf8');
     }
+    if(file===resolve(root,'assets/vigil.css'))bytes=applyFontStyles(bytes,fontStyles);
+    // Only content-addressed URLs can safely outlive a release.
+    const immutable=/^\/fonts\/subsets\/(title|text)-[a-f0-9]{24}\.woff2$/.test(pathname);
+    const etag='"'+createHash('sha256').update(bytes).digest('hex')+'"';
+    const headers={
+      'Cache-Control':immutable?'public, max-age=31536000, immutable':'no-cache',
+      ETag:etag
+    };
+    if((req.method==='GET'||req.method==='HEAD')&&req.headers['if-none-match']===etag){
+      res.writeHead(304,headers).end();return;
+    }
     res.writeHead(200,{
       'Content-Type':contentTypes[extname(file)]||'application/octet-stream',
-      'Cache-Control':'no-store',
+      ...headers,
       'X-Content-Type-Options':'nosniff'
     }).end(bytes);
   }catch(error){

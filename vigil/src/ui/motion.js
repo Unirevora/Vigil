@@ -58,7 +58,7 @@ export function animateEditorFrame(page,previous){
 export function playEntranceMotion(container){
   activeObserver?.disconnect();
   activeObserver=null;
-  if(!container||!motionAllowed()||typeof IntersectionObserver==='undefined')return;
+  if(document.documentElement.hasAttribute('data-turning')||!container||!motionAllowed()||typeof IntersectionObserver==='undefined')return;
   const elements=[...container.querySelectorAll([
     '.heritage-hero','.heritage-stat','.season-teaser','.draft-banner',
     '.home-recent-head','.note-card','.filter-panel','.empty',
@@ -82,8 +82,33 @@ export function playEntranceMotion(container){
         {offset:0,opacity:subtle?.75:.45,transform:subtle?'translate3d(0,5px,0)':'translate3d(0,14px,0) scale(.989)'},
         {offset:.72,opacity:1,transform:subtle?'translate3d(0,0,0)':'translate3d(0,-2px,0) scale(1.005)'},
         {offset:1,opacity:1,transform:'translate3d(0,0,0) scale(1)'}
-      ],{duration:subtle?220:450,delay:Math.min(index,8)*(subtle?15:34),easing:'cubic-bezier(.2,.8,.25,1)'});
+      ],{duration:subtle?150:220,delay:Math.min(index,8)*(subtle?8:16),easing:'cubic-bezier(.2,.8,.25,1)'});
     }
   },{threshold:.08,rootMargin:'0px 0px -20px 0px'});
   for(const node of elements)activeObserver.observe(node);
+}
+
+export async function openPaper(card,open){
+  const previous=captureMotionRect(card);
+  const root=document.documentElement;
+  if(!previous||!document.startViewTransition||root.dataset.motion==='subtle'){
+    open();
+    animatePaperUnfold(document.querySelector('.reading-paper'),previous);
+    return;
+  }
+  let sheet;
+  root.dataset.turning='';
+  card.style.viewTransitionName='manuscript';
+  try{
+    const turn=document.startViewTransition(()=>{
+      open();
+      sheet=document.querySelector('.reading-paper');
+      if(sheet)sheet.style.viewTransitionName='manuscript';
+    });
+    await turn.finished;
+  }finally{
+    delete root.dataset.turning;
+    card.style.removeProperty('view-transition-name');
+    sheet?.style.removeProperty('view-transition-name');
+  }
 }

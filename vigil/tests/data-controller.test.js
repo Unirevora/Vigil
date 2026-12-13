@@ -102,6 +102,7 @@ function invalidImportFile(){
   return {size:blob.size,text:()=>blob.text()};
 }
 function createRuntimeHarness({
+  refreshFavorite,
   entries=[makeEntry('current')],backupItems=[],confirmation=true,password='test-passphrase',
   decryptedEntries=[makeEntry('decrypted')],repoReadOnly=false,saveError=null,backupError=null,decryptError=null,canLeave=true
 }={}){
@@ -127,6 +128,7 @@ function createRuntimeHarness({
     encryptEntries:async()=>{throw new Error('unexpected encryption');}
   };
   const controller=createRuntimeDataController({
+    refreshFavorite,
     state,
     repo:{
       readOnly:repoReadOnly,
@@ -206,7 +208,7 @@ test('13 个数据运维函数由 controller 持有，main 不再定义重复实
 test('只读保护与写入失败路径不会覆盖或导出不完整数据',()=>{
   const write=functionSource(source,'writeEntries');
   assert.ok(write.indexOf('if(repo.readOnly)')<write.indexOf('repo.save(next)'));
-  assert.match(write,/try\{state\.entries=repo\.save\(next\);state\.storageError='';return true;\}/);
+  assert.match(write,/state\.entries=repo\.save\(next\);\s*reuseEntryIndex\(previous,state\.entries\);\s*state\.storageError='';\s*return true;/);
   assert.match(write,/catch\(err\)\{state\.storageError=err\.message;showToast\(`写入失败：\$\{err\.message\}`,\{error:true\}\);return false;\}/);
   for(const [name,operation] of [
     ['exportAll','downloadJson'],['exportFiltered','downloadJson'],['exportEncrypted','encryptEntries']
@@ -215,6 +217,24 @@ test('只读保护与写入失败路径不会覆盖或导出不完整数据',()=
     assert.ok(body.indexOf('if(repo.readOnly)')>=0,name);
     assert.ok(body.indexOf('if(repo.readOnly)')<body.indexOf(operation),name);
   }
+});
+
+test('收藏只更新星标并保持原日期顺序，存储拒绝时不更改数据或界面',async()=>{
+  const refreshed=[];
+  const refreshFavorite=id=>{refreshed.push(id);return true;};
+  const button={dataset:{id:'current'}};
+  for(const options of [{repoReadOnly:true},{saveError:new Error('full')}]){
+    const harness=createRuntimeHarness({...options,refreshFavorite});
+    await harness.controller.actions.favorite(button);
+    assertEntriesUntouched(harness);
+    assert.equal(harness.calls.renders,0);
+    assert.deepEqual(refreshed,[]);
+  }
+  const harness=createRuntimeHarness({refreshFavorite});
+  await harness.controller.actions.favorite(button);
+  assert.deepEqual(harness.state.entries,[makeEntry('current',{favorite:true})]);
+  assert.equal(harness.calls.renders,0);
+  assert.deepEqual(refreshed,['current']);
 });
 
 test('删除、清除示例、恢复、导入和任务回写均先快照再写入',()=>{

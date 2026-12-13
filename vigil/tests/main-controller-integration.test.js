@@ -13,6 +13,7 @@ const localSource=localActionsMatch?.[1]||'';
 const localActions=[...localSource.matchAll(/^\s*'([a-z0-9-]+)':/gm)].map(match=>match[1]);
 
 const expectedLocalActions=[
+  'entry-layout','entry-more',
   'nav','insight-tag','toggle-sidebar','command-palette','theme','open-settings','close-settings','settings-tab','season-tab',
   'chronicle-today','about-diagnose','about-copy-diagnostics','editor-mode','toggle-zen',
   'toggle-outline-sidebar','close-outline-sidebar','find-prev','find-next','find-replace',
@@ -127,7 +128,7 @@ test('动态模板与 dataset.action 生成的 action 全部注册',()=>{
   assert.deepEqual(actionNames(filtered),['clear-search']);
   assert.deepEqual(actionNames(wiki),['wiki-open']);
   assert.match(wiki,/data-title="关联手记"/);
-  const datasetActions=actionNames(main,{dataset:true});
+  const datasetActions=actionNames(main+read('src/controllers/editor.js'),{dataset:true});
   assert.deepEqual(datasetActions,['editor-outline-jump']);
 
   for(const [source,actions] of [
@@ -145,7 +146,7 @@ test('三个重置动作引用同一 handler，原始 button 与 dataset.id 继�
     return match?.[1];
   });
   assert.deepEqual(handlers,['resetListFilters','resetListFilters','resetListFilters']);
-  assert.match(main,/function resetListFilters\(\)\{state\.query='';state\.filters=\{\};render\(\);\}/);
+  assert.match(main,/function resetListFilters[\s\S]*?refreshList\(\)/);
   for(const [action,call] of [
     ['read','readEntry(button.dataset.id)'],
     ['edit','startEditor(button.dataset.id)'],
@@ -162,6 +163,6 @@ test('render、三个文件 change 与 Ctrl/Cmd+S 调用控制器公开入口',(
   assert.match(main.slice(localFile,keyFile),/await githubController\.processLocalFile\(file\);/);
   assert.match(main.slice(keyFile,importFile),/await githubController\.importKeyFile\(file\);/);
   assert.match(main.slice(importFile),/await dataController\.processImportFile\(file\);/);
-  assert.match(main,/if\(state\.view==='editor'\)\{e\.preventDefault\(\);saveEntry\(\);\}/);
-  assert.match(main,/else if\(state\.view==='github'&&gh\.editing\)\{e\.preventDefault\(\);githubController\.saveFromGithubView\(\);\}/);
+  assert.match(read('src/app/shortcuts.js'),/if\(state\.view==='editor'\)\{e\.preventDefault\(\);saveEntry\(\);\}/);
+  assert.match(read('src/app/shortcuts.js'),/else if\(state\.view==='github'&&gh\.editing\)\{e\.preventDefault\(\);githubController\.saveFromGithubView\(\);\}/);
 });

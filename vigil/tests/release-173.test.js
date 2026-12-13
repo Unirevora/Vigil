@@ -27,7 +27,7 @@ test('v1.7.3: 滚动条全部隐藏，焦点不再出现主题色方框，键盘
 });
 
 test('v1.7.3: 「本地手记 / GitHub 仓库」标签也支持方向键、Home、End',()=>{
-  const main=read('src/main.js');
+  const main=read('src/app/shortcuts.js');
   assert.match(main,/\.notebook-tab\[role="tab"\]/);
   assert.match(main,/const tabs=\['local','github'\];/);
 });

@@ -19,7 +19,7 @@ test('v1.7.6 视觉打磨：水墨暗纹日夜适配，清理残留硬编码色�
   const insights=readStyle('insights');
   const dialogs=readStyle('dialogs');
   const base=readStyle('base');
-  assert.match(home,/\.heritage-stat::before\{display:block!important/);
+  assert.match(home,/\.heritage-stat::before,\.illustrated-slip::before\{[^}]*mix-blend-mode:multiply/);
   assert.match(home,/:root\[data-theme=night\] :is\(\.heritage-stat,\.season-teaser,\.home-quick-row \.draft-banner\)::before\{[^}]*mix-blend-mode:screen/);
   assert.doesNotMatch(home,/\.heritage-stat::before\{display:none!important\}/);
   assert.doesNotMatch(home,/body\[data-page=home\] \.glass-dock\{display:flex\}/);

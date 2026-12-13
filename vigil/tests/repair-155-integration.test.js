@@ -31,7 +31,7 @@ test('本地转发仍保留明确且支持的 GitHub API 版本',()=>{
 });
 
 test('默认背景四张图片互不重复，图片与渲染采样保持一致',()=>{
-  const main=read('src/main.js');
+  const main=read('src/controllers/appearance.js');
   const css=readStyles();
   const images=[
     'wallpaper-dawn-1672.webp',
@@ -49,7 +49,7 @@ test('默认背景四张图片互不重复，图片与渲染采样保持一致',
 
 test('夜色背景强度不被历史规则压灭，纯色模式可真正清除镜片画面',()=>{
   const css=readStyles();
-  const main=read('src/main.js');
+  const main=read('src/controllers/appearance.js');
   assert.match(css,/opacity:var\(--wallpaper-alpha-night[^)]*\)!important/);
   assert.match(css,/body\[data-wallpaper=none\]::before/);
   assert.match(main,/--wallpaper-alpha-night/);

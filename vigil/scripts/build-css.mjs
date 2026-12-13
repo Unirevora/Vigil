@@ -10,6 +10,7 @@
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve,sep,posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {buildFonts} from './font-assets.mjs';
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const BUNDLE_DIR='/assets';
 const OPTIONAL_ASSETS=/^\/fonts\/[^/]+\.(?:ttf|otf|woff2?)$/; // user-supplied fonts (see fonts/README.md)
@@ -64,6 +65,7 @@ export async function buildCSS(){
   return {file:dest,styles:styles.length,bytes:Buffer.byteLength(output),missingOptional:[...missing]};
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  buildFonts();
   const result=await buildCSS();
   console.log(`VIGIL stylesheet: ${result.styles} source modules → ${result.bytes} bytes in one request`);
   for(const url of result.missingOptional)console.warn(`  note: optional ${url} not present; system fonts will be used`);

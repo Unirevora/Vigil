@@ -542,8 +542,8 @@ html body .main-inner{padding-top:10px!important}
 }
 @layer overrides{
   .main-inner .reading-paper::after{display:none!important}
-  .main-inner .pagination-card{background-color:var(--glass-panel-bg)!important;border-color:var(--glass-panel-edge)!important;box-shadow:var(--glass-panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
-  .main-inner .pagination-card:hover{border-color:color-mix(in srgb,var(--appearance-accent) 42%,var(--glass-panel-edge))!important}
+  .main-inner .pagination-card{background-color:var(--panel-bg)!important;border-color:var(--panel-edge)!important;box-shadow:var(--panel-shadow)!important;-webkit-backdrop-filter:var(--glass-panel-blur)!important;backdrop-filter:var(--glass-panel-blur)!important}
+  .main-inner .pagination-card:hover{border-color:color-mix(in srgb,var(--appearance-accent) 42%,var(--panel-edge))!important}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .main-inner .pagination-card{background-color:var(--surface)!important}
   }
