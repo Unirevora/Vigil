@@ -10,8 +10,8 @@
  * Override defaults with environment variables, e.g. VIGIL_DEPLOY_HOST=myserver.
  *
  * Server layout:
- *   ~/vigil-inkpress            current release (Node service on 127.0.0.1:PORT)
- *   ~/vigil-inkpress.prev       previous release (automatic rollback target)
+ *   /srv/unirecloud/apps/vigil/current            current release (Node service on 127.0.0.1:PORT)
+ *   /srv/unirecloud/archive/vigil/previous       previous release (automatic rollback target)
  *   /etc/systemd/system/vigil.service
  *   /etc/nginx/snippets/vigil-app.conf            HTTPS site: /vigil/ -> Node service
  *   /etc/nginx/snippets/vigil-https-redirect.conf HTTP site: /vigil -> HTTPS (Web Crypto needs a secure context)
@@ -26,7 +26,8 @@ const args=new Set(process.argv.slice(2));
 const cfg={
   host:process.env.VIGIL_DEPLOY_HOST||'pku-cloud',
   publicHost:process.env.VIGIL_PUBLIC_HOST||'10.129.81.79',
-  appDir:process.env.VIGIL_REMOTE_DIR||'vigil-inkpress',          // relative to the remote $HOME
+  appDir:process.env.VIGIL_REMOTE_DIR||'/srv/unirecloud/apps/vigil/current',
+  previousDir:process.env.VIGIL_PREVIOUS_DIR||null,
   basePath:(process.env.VIGIL_BASE_PATH||'/vigil').replace(/\/+$/,''),
   port:Number(process.env.VIGIL_PORT||5173),
   httpsPort:Number(process.env.VIGIL_HTTPS_PORT||8443),
@@ -37,7 +38,11 @@ const cfg={
   nginx:!args.has('--no-nginx')
 };
 if(!/^\/[A-Za-z0-9_-]+$/.test(cfg.basePath))throw new Error(`VIGIL_BASE_PATH must look like /vigil, got ${cfg.basePath}`);
-if(!/^[A-Za-z0-9_.-]+$/.test(cfg.appDir))throw new Error('VIGIL_REMOTE_DIR must be a simple directory name under $HOME');
+const validPath=value=>value.replace(/^\//,'').split('/').every(part=>/^[A-Za-z0-9_.-]+$/.test(part)&&part!=='.'&&part!=='..');
+for(const value of [cfg.appDir,cfg.previousDir].filter(Boolean))if(!validPath(value))throw new Error('Invalid remote release path: '+value);
+const remotePath=value=>value.startsWith("/")?value:"$HOME/"+value;
+const appPath=remotePath(cfg.appDir);
+const previousPath=remotePath(cfg.previousDir||(cfg.appDir==='/srv/unirecloud/apps/vigil/current'?'/srv/unirecloud/archive/vigil/previous':cfg.appDir+'.prev'));
 if(!/^[A-Za-z0-9_.@-]+$/.test(cfg.service))throw new Error('VIGIL_SERVICE has invalid characters');
 for(const k of ['port','httpsPort'])if(!(cfg[k]>0&&cfg[k]<65536))throw new Error(`invalid ${k}`);
 
@@ -69,12 +74,12 @@ if(run('ssh',['-o','BatchMode=yes','-o','ConnectTimeout=10',cfg.host,'sudo -n tr
 
 // ---------------------------------------------------------------- upload
 step('打包并上传');
-const stage=`${cfg.appDir}.incoming`;
+const stage=`${appPath}.incoming`;
 await new Promise((ok,ko)=>{
   const tar=spawn('tar',['-czf','-','--exclude=./.git','--exclude=./node_modules','--exclude=./coverage',
     '--exclude=*.log','--exclude=.DS_Store','.'],{cwd:root,stdio:['ignore','pipe','inherit']});
   const ssh=spawn('ssh',['-o','BatchMode=yes',cfg.host,
-    `rm -rf ~/${stage} && mkdir -p ~/${stage} && tar -xzf - -C ~/${stage} && find ~/${stage} -type f | wc -l`],
+    `rm -rf "${stage}" && mkdir -p "${stage}" && tar -xzf - -C "${stage}" && find "${stage}" -type f | wc -l`],
     {stdio:['pipe','inherit','inherit']});
   tar.stdout.pipe(ssh.stdin);
   tar.on('error',e=>ko(new Error('tar 无法运行：'+e.message)));
@@ -121,7 +126,7 @@ location = ${B} { return 301 https://$host:${cfg.httpsPort}${B}/; }
 location ^~ ${B}/ { return 301 https://$host:${cfg.httpsPort}$request_uri; }
 `;
 const remote=String.raw`set -euo pipefail
-APP="$HOME/__APP__"; STAGE="$HOME/__STAGE__"; PREV="$APP.prev"; SVC="__SVC__"
+APP="__APP__"; STAGE="__STAGE__"; PREV="__PREV__"; SVC="__SVC__"
 say(){ printf '  %s\n' "$*"; }
 NODE_BIN=$(command -v node)
 LOG=$(mktemp); trap 'rm -f "$LOG"' EXIT
@@ -241,7 +246,7 @@ rm -rf "$APP.failed"
 `;
 const fill=s=>s
   .replaceAll('__APPCONF__',appConf).replaceAll('__REDIRCONF__',redirectConf)
-  .replaceAll('__APP__',cfg.appDir).replaceAll('__STAGE__',stage).replaceAll('__SVC__',cfg.service)
+  .replaceAll('__APP__',appPath).replaceAll('__STAGE__',stage).replaceAll('__PREV__',previousPath).replaceAll('__SVC__',cfg.service)
   .replaceAll('__BASE__',B).replaceAll('__HTTPS_PORT__',String(cfg.httpsPort)).replaceAll('__PORT__',String(cfg.port))
   .replaceAll('__HTTPS_SITE__',cfg.httpsSite).replaceAll('__HTTP_SITE__',cfg.httpSite)
   .replaceAll('__SKIP_TESTS__',cfg.skipTests?'1':'0').replaceAll('__NGINX__',cfg.nginx?'1':'0');

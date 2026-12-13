@@ -124,7 +124,7 @@ vendor/                  codemirror/ katex/ NOTICE.md
 
 - 只改 `src/styles/*.css`，**不手改 `assets/vigil.css`**；改后 `npm run build:css`（`npm run dev` 自动构建）。层叠顺序唯一来源 `scripts/style-order.json`（现 21 个模块，含 `floating.css` 与 `focus.css`）。构建器纯 Node、不压缩，按顺序拼接并加源路径注释。
 - 源 CSS 中资源地址写**项目根相对路径**（`/assets/x.webp`、`/fonts/x.ttf`），构建时换算为相对 bundle 的路径；引用不存在的文件会构建失败（用户自备字体除外）；相对路径 `url()` 被拒。`@font-face` 在 `tokens.css`。
-- 需要压过遗留 `!important` 的规则放 `@layer overrides`（层内 `!important` 胜过未分层 `!important`）；注意：分层的 `!important` 会压过未分层的 `!important`，写新规则前先查是否被 `overrides` 层或 `surfaces.css`/`motion.css`/`focus.css` 覆盖。
+- 层叠顺序由 `tokens.css` 声明：`@layer vendor, base, tuned, overrides, states`，**任何模块都不使用 `!important`**。常规规则写进 `base`；需要压过其他模块时写进 `overrides` 并注明原因；写之前先查是否已有同选择器、同样式的更高层规则。
 - 比所属功能更靠后的规则要加注释说明为何必须后置。
 - 清理旧样式时用 `grep` 确认选择器已无引用（视图、`main.js`、测试），一并删除；不要留「被覆盖的死规则」。
 
@@ -170,7 +170,7 @@ H1–H6、有序/无序/任务列表、表格、围栏代码（`~~~` 也可）�
 - 发布前手动验收：先导出备份 → 新建/编辑/保存/阅读/删除 → 加密导出再导入（HTTPS）→ 自定义背景刷新仍在 → 用自己的 Fine-grained PAT 连仓库浏览/编辑/提交（加密仓库测 export-key）→ 中文输入法长段落与撤销 → 深浅主题与减少动效。
 
 ## 12. 部署
-`deploy.cmd`/`npm run deploy [--skip-tests] [--no-nginx]`：本地查字体、构建 CSS、跑测试 → 检查 SSH/sudo/node/nginx → 打包上传（排除 `.git`、`node_modules`、日志）并在服务器再测 → 切换版本（旧版进 `~/vigil-inkpress.prev`）→ 写 `vigil.service`/nginx 片段 → 健康检查（页面/样式/主程序 200、中继自检 200、跨站 POST 403、代理锁 409、HTTP→HTTPS 301、页面含 `vigil-relay`）。任一必检项失败自动回滚。子路径 `/vigil/`，HTTPS 是加密备份/git-crypt/剪贴板的前提。部署前 `version:check` 必须通过。
+`deploy.cmd`/`npm run deploy [--skip-tests] [--no-nginx]`：本地查字体、构建 CSS、跑测试 → 检查 SSH/sudo/node/nginx → 打包上传（排除 `.git`、`node_modules`、日志）并在服务器再测 → 切换版本（旧版进 `/srv/unirecloud/archive/vigil/previous`）→ 写 `vigil.service`/nginx 片段 → 健康检查（页面/样式/主程序 200、中继自检 200、跨站 POST 403、代理锁 409、HTTP→HTTPS 301、页面含 `vigil-relay`）。任一必检项失败自动回滚。子路径 `/vigil/`，HTTPS 是加密备份/git-crypt/剪贴板的前提。部署前 `version:check` 必须通过。
 
 ## 13. 常见任务清单
 - **新增页面**：`ui/views/xxx.js` 返回 HTML → 在 `views/index.js` 注册 → `main.js` 路由与 `data-action`；标题用 `pageHeading`；补 CSS 模块规则与测试。

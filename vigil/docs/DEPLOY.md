@@ -25,8 +25,8 @@ deploy.cmd --no-nginx      :: 只更新程序与 systemd 服务，不改 nginx
 
 1. 本地：检查字体文件、构建 `assets/vigil.css`、运行单元测试；
 2. 检查 SSH、`sudo`、`node`、`nginx`；
-3. 打包上传到 `~/vigil-inkpress.incoming`（排除 `.git`、`node_modules`、日志），并在服务器上再跑一次测试；
-4. 切换版本：当前版本 → `~/vigil-inkpress.prev`，新版本 → `~/vigil-inkpress`；
+3. 打包上传到 `/srv/unirecloud/apps/vigil/current.incoming`（排除 `.git`、`node_modules`、日志），并在服务器上再跑一次测试；
+4. 切换版本：当前版本 → `/srv/unirecloud/archive/vigil/previous`，新版本 → `/srv/unirecloud/apps/vigil/current`；
 5. 写入 / 更新 `vigil.service`、nginx 片段与 include，`nginx -t` 通过后热重载；
 6. 通过 nginx 做 9 项健康检查：页面、样式表、主程序、中继自检、跨站请求被拒（403）、代理设置已锁定（409）、HTTP→HTTPS 跳转（301）、页面带有中继标记、服务器可访问 GitHub API（仅提示，不阻断）。
 
@@ -38,7 +38,8 @@ deploy.cmd --no-nginx      :: 只更新程序与 systemd 服务，不改 nginx
 |---|---|---|
 | `VIGIL_DEPLOY_HOST` | `pku-cloud` | `~/.ssh/config` 中的主机名 |
 | `VIGIL_PUBLIC_HOST` | `10.129.81.79` | 完成后打印的访问地址 |
-| `VIGIL_REMOTE_DIR` | `vigil-inkpress` | `$HOME` 下的部署目录名 |
+| `VIGIL_REMOTE_DIR` | `/srv/unirecloud/apps/vigil/current` | 发布目录，支持绝对路径和相对远端家目录的路径 |
+| `VIGIL_PREVIOUS_DIR` | `/srv/unirecloud/archive/vigil/previous` | 上一版目录。自定义发布目录时，默认使用发布目录加 `.prev` |
 | `VIGIL_BASE_PATH` | `/vigil` | 子路径 |
 | `VIGIL_PORT` | `5173` | Node 服务端口（仅监听 127.0.0.1） |
 | `VIGIL_HTTPS_PORT` | `8443` | nginx HTTPS 端口 |
@@ -49,8 +50,8 @@ deploy.cmd --no-nginx      :: 只更新程序与 systemd 服务，不改 nginx
 
 | 位置 | 内容 |
 |---|---|
-| `~/vigil-inkpress` | 当前版本 |
-| `~/vigil-inkpress.prev` | 上一版本（回滚目标） |
+| `/srv/unirecloud/apps/vigil/current` | 当前版本 |
+| `/srv/unirecloud/archive/vigil/previous` | 上一版本（回滚目标） |
 | `/etc/systemd/system/vigil.service` | `node scripts/dev-server.mjs`，`PORT=5173`，`VIGIL_PROXY_LOCK=1`，崩溃自动重启 |
 | `/etc/nginx/snippets/vigil-app.conf` | HTTPS 站点：`/vigil/` 反向代理；`/vigil/api/` 校验 `Origin`、丢弃 Cookie |
 | `/etc/nginx/snippets/vigil-https-redirect.conf` | HTTP 站点：`/vigil` 跳转到 HTTPS |
@@ -78,4 +79,4 @@ deploy.cmd --no-nginx      :: 只更新程序与 systemd 服务，不改 nginx
 | GitHub 报「本地代理端口拒绝连接」 | 代理被改成了不存在的端口；服务器部署已锁定为直连，刷新页面即可 |
 | GitHub 匿名连接 404 | 仓库是私有的或名称有误；私有仓库需填写 Contents 读写权限的 PAT |
 | 部署在健康检查阶段失败 | 已自动回滚；查看输出中的 `!!` 行与 `journalctl -u vigil -n 50` |
-| 手动回滚 | 服务器上 `mv ~/vigil-inkpress ~/vigil-inkpress.bad && mv ~/vigil-inkpress.prev ~/vigil-inkpress && sudo systemctl restart vigil` |
+| 手动回滚 | 服务器上 `mv /srv/unirecloud/apps/vigil/current /srv/unirecloud/apps/vigil/current.bad && mv /srv/unirecloud/archive/vigil/previous /srv/unirecloud/apps/vigil/current && sudo systemctl restart vigil` |
