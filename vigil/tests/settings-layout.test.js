@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {settingsView,SETTINGS_TABS} from '../src/ui/views/settings.js';
 import {DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
 import {readStyle,plain} from './support/styles.js';
-import {readFileSync} from 'node:fs';
 
 const state={appearance:DEFAULT_APPEARANCE,entries:[],drafts:[],backups:[],github:{},aboutDiagnostics:null};
 test('设置按外观、排版、数据、关于分类，每个偏好仅有一个入口',()=>{
@@ -52,3 +52,43 @@ test('设置入口位于侧栏底部，浮层独立于当前页面',()=>{
   assert.doesNotMatch(main,/state\.view\s*===?\s*'settings'|fitSettingsFrame/);
   assert.match(readStyle('settings'),/\.settings-layer::before\{[^}]*backdrop-filter:blur\(7px\) brightness\(\.82\)/);
 });
+
+{
+
+  const sample={
+    editingId:null,draft:{title:'新手记',date:'2026-11-15',content:'# 主标题\n\n一些正文',tags:[],mood:''},
+    editorMode:'live',editorOutlineOpen:false,zenMode:false,draftStatus:'已暂存',
+  };
+
+  test('数据管理与外观成为同一设置页面的两个选项卡',()=>{
+    const base={...sample,appearance:{...DEFAULT_APPEARANCE},entries:[],drafts:[],backups:[],github:{cryptoKey:null}};
+    const html=settingsView(base);
+    assert.match(html,/role="tablist"/);
+    assert.match(html,/data-tab="appearance"/);
+    assert.match(html,/data-tab="data"/);
+    const dataHtml=settingsView({...base,settingsTab:'data'});
+    assert.match(dataHtml,/data-action="export-encrypted"/);
+    assert.match(dataHtml,/本地备份/);
+  });
+}
+
+{
+
+  function fakeState(overrides={}){
+    return {
+      entries:[],drafts:[],backups:[],calendarMonth:'2026-11',calendarSelected:'2026-11-15',
+      almanacDate:'2026-11-15',seasonTab:'calendar',almanacPreview:false,
+      settingsTab:'appearance',appearance:DEFAULT_APPEARANCE,github:{connected:false},
+      aboutDiagnostics:null,storageError:'',corruptStorage:false,katexAvailable:true,
+      ...overrides
+    };
+  }
+
+  test('设置中心关于页签与外观、排版、数据并列',()=>{
+    const html=settingsView(fakeState({settingsTab:'about'}));
+    assert.equal((html.match(/role="tab"/g)||[]).length,4);
+    assert.match(html,/role="tabpanel" aria-labelledby="settings-tab-about"/);
+    assert.match(html,/本地环境检查/);
+    assert.match(html,/你的文字，归你所有/);
+  });
+}

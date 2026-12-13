@@ -18,9 +18,9 @@
 - **数据**：`storage`、`drafts`、`backups`、`core`、`features`——Schema v1 校验、损坏数据只读保护、草稿隔离、快照上限与去重、筛选与任务识别。
 - **加密**：`encrypted-transfer`——中文 / emoji 往返、随机盐与 IV、错误口令、密文篡改、版本 / 算法不符、短口令、非法 Base64。
 - **git-crypt**：`git-crypt`、`github-git-crypt`——密钥文件解析、与独立 OpenSSL AES-CTR/HMAC-SHA1 结果逐字节一致、错误密钥与篡改拒绝、`.gitattributes` 规则与提交前拦截。
-- **Markdown / 编辑器**：`math-142`、`editor-refine`、`release-170`、`editor-scroll-stability`——KaTeX、实时装饰范围、换行、H1–H6、Callout、白名单 HTML；`decorateNow` 选区命中用 for 循环（早退），`findNext` 大小写缓存。
-- **GitHub 与网络**：`github*`、`hotfix-network-155`、`repair-155-integration`——SHA 写入与冲突、匿名 / 令牌隔离、连接三阶段、备用通道、浏览器链路诊断、fetch 生命周期、HTTP CONNECT 与 SOCKS5（本地模拟 TLS 上游，临时 CA 不随项目交付）、诊断 CLI。
-- **界面契约**：`ui-reference`、`appearance-*`、`chronicle-154`、`release-15x`、`release-171`、`release-173`、`visual-polish-176`、`release-177`、`release-180`、`entries-180`、`writing`、`fonts`、`tab-indicator`、`subpath-deploy`——读取 CSS 与视图源码，检查统一标签、器透纸温与毛玻璃范围、夜间墨玉罗盘与单色源、编年分卷眉与卷首卡、竖排书耳与节气签、精微字法与铅印栏花、大纲行为、落笔退隐与展信转场、子路径与 CSS 地址换算、代理锁、`package.json` / 侧栏 / 关于页 / 诊断的版本号一致。`release-180` 另外检查统一样式接口、按需加载与 `main.js` 的职责拆分；`entries-180` 检查目录分页与索引失效；`writing` 检查写作工具与共同版心；`fonts` 检查分片回退与内容摘要。
+- **Markdown / 编辑器**：`markdown`、`editor`、`editor-refine`、`editor-scroll-stability`、`writing`——KaTeX、实时装饰范围、换行、H1–H6、Callout、白名单 HTML、工具栏格式化、大纲与版心；`decorateNow` 选区命中用 for 循环（早退），`findNext` 大小写缓存。
+- **GitHub 与网络**：`github*`——SHA 写入与冲突、匿名 / 令牌隔离、连接三阶段、备用通道、同源中继、浏览器链路诊断、fetch 生命周期、HTTP CONNECT 与 SOCKS5（本地模拟 TLS 上游，临时 CA 不随项目交付）、诊断 CLI。
+- **界面契约**：`styles`、`appearance`、`motion`、`chronicle`、`entries`、`version`、`ui-reference`、`settings-layout`、`tab-indicator`、`subpath-deploy`、`fonts`——读取 CSS 与视图源码，检查层叠分层与统一样式接口、器透纸温与毛玻璃范围、夜间墨玉罗盘与单色源、编年分卷眉与卷首卡、竖排书耳与节气签、大纲行为、落笔退隐与展信转场、子路径与 CSS 地址换算、代理锁、`package.json` / 侧栏 / 关于页 / 诊断的版本号一致。`styles` 另外检查按需加载与 `main.js` 的职责拆分；`entries` 检查目录分页与索引失效；`fonts` 检查分片回退与内容摘要。
 
 CSS 契约测试应通过 `tests/support/styles.js` 读取样式：`readStyles()` 按 `scripts/style-order.json` 顺序拼接全部模块，`readStyle('tabs')` 读取单个功能模块。
 
@@ -28,7 +28,7 @@ CSS 契约测试应通过 `tests/support/styles.js` 读取样式：`readStyles()
 
 在桌面侧栏右下角和窄屏顶栏打开设置，逐帧采样窗口位置与背景遮罩透明度，检查关闭按钮、面板外点击和 Esc，以及关闭后焦点和编辑器选区的恢复。滚轮与键盘只推动设置内容区，标题、页签与底下的页面留在原位。检查确认框、加密口令框和下拉菜单能在设置上方操作。导入/导出卡片在桌面等高、按钮底部对齐，窄屏纵向排列。
 
-`motion-175.test.js` 检查全局浮动的偏好持久化与保存失败保护、角度边界，以及点阵帷幕的像素预算、相同设置不重启、后台/关闭/销毁后的调度清理。浏览器验收需同时开启浮动与帷幕，检查侧栏和顶栏不倾斜、嵌套面板只倾斜一次、开关与动效偏好即时生效；采样工具栏过渡的中间位置，并核对菜单半透明底色、实际模糊和减少透明度的回退。性能数字应区分 Canvas 回调耗时与整页合成耗时，不推断为所有设备帧率。
+`motion.test.js` 检查全局浮动的偏好持久化与保存失败保护、角度边界，以及点阵帷幕的像素预算、相同设置不重启、后台/关闭/销毁后的调度清理。浏览器验收需同时开启浮动与帷幕，检查侧栏和顶栏不倾斜、嵌套面板只倾斜一次、开关与动效偏好即时生效；采样工具栏过渡的中间位置，并核对菜单半透明底色、实际模糊和减少透明度的回退。性能数字应区分 Canvas 回调耗时与整页合成耗时，不推断为所有设备帧率。
 
 浮动回归必须包括百篇以上列表和数百节长手记：在最高幅度下移动至视口四角、滚动至文档中段与末尾，核对投影尺寸与原始布局尺寸接近、无横向溢出；窗口和内容高度变化后应重测，不能只用短文验证。
 

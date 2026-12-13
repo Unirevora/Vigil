@@ -4,9 +4,8 @@ import net from 'node:net';
 import http from 'node:http';
 import {once} from 'node:events';
 import {Readable} from 'node:stream';
-import {
-  githubProxyEnvironment,normalizeGithubProxySettings,openSocks5Tunnel,githubTransportFetch
-} from '../scripts/github-transport.mjs';
+import {readFileSync} from 'node:fs';
+import {githubProxyEnvironment,normalizeGithubProxySettings,openSocks5Tunnel,githubTransportFetch} from '../scripts/github-transport.mjs';
 import {handleGithubProxy} from '../scripts/github-proxy.mjs';
 
 function socksProxy({result=0,authentication=false}={}){
@@ -147,3 +146,47 @@ test('diagnose does not claim HTTP 200 success if repository JSON cannot be read
     assert.equal(result.detail,'INVALID_JSON');
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
+
+{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const entry={id:'one',date:'2026-11-15',title:'私密札记',content:'# 今晚',createdAt:'2026-11-15T00:00:00.000Z',updatedAt:'2026-11-15T00:00:00.000Z'};
+  const store=()=>{
+   const m=new Map();return {
+    get length(){return m.size;},key(index){return [...m.keys()][index]??null;},
+    getItem(key){return m.get(key)??null;},setItem(key,val){m.set(key,String(val));},
+    removeItem(key){m.delete(key);}
+   };
+  };
+
+  test('GitHub API 代理明确支持环境代理并尊重 NO_PROXY',()=>{
+   const cfg=githubProxyEnvironment({HTTPS_PROXY:'http://alice:secret@proxy.example.com:8080'});
+   assert.equal(cfg.enabled,true);
+   assert.equal(cfg.url.hostname,'proxy.example.com');
+   assert.equal(githubProxyEnvironment({HTTPS_PROXY:'http://proxy.example:8080',NO_PROXY:'api.github.com'}).enabled,false);
+   assert.equal(githubProxyEnvironment({HTTPS_PROXY:'http://proxy.example:8080',NO_PROXY:'.github.com'}).enabled,false);
+   assert.equal(githubProxyEnvironment({HTTPS_PROXY:'socks5://proxy.example'}).enabled,true);
+  });
+
+  test('代理只允许固定 GitHub HTTPS 主机',async()=>{
+   await assert.rejects(githubTransportFetch('https://example.com/user'),/only https/);
+   await assert.rejects(githubTransportFetch('http://api.github.com/user'),/only https/);
+  });
+
+  test('代理不可用时返回明确的 CONNECT 状态，不直连第三方',async()=>{
+    const {createServer}=await import('node:http');
+    const {once}=await import('node:events');
+    const proxy=createServer();
+    let target='';
+    proxy.on('connect',(req,socket)=>{
+      target=req.url;
+      socket.end('HTTP/1.1 407 Proxy Authentication Required\r\nContent-Length: 0\r\n\r\n');
+    });
+    proxy.listen(0,'127.0.0.1');await once(proxy,'listening');
+    try{
+      await assert.rejects(githubTransportFetch('https://api.github.com/repos/octocat/Hello-World',
+        {method:'GET'}, {HTTPS_PROXY:`http://127.0.0.1:${proxy.address().port}`} ),
+        error=>error.code==='PROXY_CONNECT_407');
+      assert.equal(target,'api.github.com:443');
+    }finally{await new Promise(resolve=>proxy.close(resolve));}
+  });
+}

@@ -36,7 +36,7 @@ async function rewriteUrls(css,name,missing){
   out.push(css.slice(last));
   return out.join('');
 }
-export async function buildCSS(){
+export async function buildCSS({write=true}={}){
   const {styles}=JSON.parse(await readFile(resolve(root,'scripts/style-order.json'),'utf8'));
   if(!Array.isArray(styles)||!styles.length)throw new Error('Missing stylesheet manifest');
   const contents=[];
@@ -63,6 +63,7 @@ export async function buildCSS(){
     contents.push(`/* ---- ${name} ---- */\n${css.trim()}\n`);
   }
   const output=`/* Generated automatically by npm run build:css. Edit modules, not this file. */\n`+contents.join('\n');
+  if(!write)return {file:null,styles:styles.length,bytes:Buffer.byteLength(output),missingOptional:[...missing],output};
   const dest=resolve(root,'assets/vigil.css');
   await writeFile(dest,output,'utf8');
   return {file:dest,styles:styles.length,bytes:Buffer.byteLength(output),missingOptional:[...missing]};

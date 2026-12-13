@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {syncTabIndicators} from '../src/ui/tab-indicator.js';
+import {chronicleView} from '../src/ui/views/chronicle.js';
+import {settingsView} from '../src/ui/views/settings.js';
+import {entriesView} from '../src/ui/views/entries.js';
+import {DEFAULT_APPEARANCE} from '../src/appearance/settings.js';
 
 // Minimal DOM: a tablist with tabs at fixed offsets; the view is "re-rendered" by
 // building a fresh bar, exactly like render() replacing #mainContent.innerHTML.
@@ -30,7 +34,7 @@ function withDom(fn,{reduced=false}={}){
   try{return fn(created);}finally{Object.assign(globalThis,saved);}
 }
 
-test('v1.7.1: 标签指示条首次出现时直接就位，不播放动画',()=>withDom(()=>{
+test('标签指示条首次出现时直接就位，不播放动画',()=>withDom(()=>{
   const view=fakeBar('设置分类-first',0);
   syncTabIndicators(view.root);
   const ind=view.mounted;
@@ -40,7 +44,7 @@ test('v1.7.1: 标签指示条首次出现时直接就位，不播放动画',()=>
   assert.ok(view.bar.classes.has('has-indicator'));
 }));
 
-test('v1.7.1: 重新渲染后指示条从上一个标签滑到新标签',()=>withDom(()=>{
+test('重新渲染后指示条从上一个标签滑到新标签',()=>withDom(()=>{
   syncTabIndicators(fakeBar('设置分类-slide',0).root);
   const next=fakeBar('设置分类-slide',2);                // a brand-new DOM, like innerHTML re-render
   syncTabIndicators(next.root);
@@ -51,7 +55,7 @@ test('v1.7.1: 重新渲染后指示条从上一个标签滑到新标签',()=>wit
   assert.equal(next.mounted.style.transform,'translateX(264px)');
 }));
 
-test('v1.7.1: 减少动态效果时只移动不播放动画；不同标签栏互不影响',()=>{
+test('减少动态效果时只移动不播放动画；不同标签栏互不影响',()=>{
   withDom(()=>{
     syncTabIndicators(fakeBar('岁时视图-reduced',0).root);
     const next=fakeBar('岁时视图-reduced',1);
@@ -67,9 +71,46 @@ test('v1.7.1: 减少动态效果时只移动不播放动画；不同标签栏互
   });
 });
 
-test('v1.7.1: 每次渲染后同步指示条，并在窗口尺寸或字体变化时重新测量',()=>{
+test('每次渲染后同步指示条，并在窗口尺寸或字体变化时重新测量',()=>{
   const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
   assert.match(main,/import \{syncTabIndicators,watchTabIndicatorLayout\} from '\.\/ui\/tab-indicator\.js'/);
   assert.match(main,/mountThemedSelects\(\$\('#mainContent'\)\);\n\s*syncTabIndicators\(\$\('#mainContent'\)\);/);
   assert.match(main,/watchTabIndicatorLayout\(\);/);
 });
+
+{
+
+  const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+  const base={
+    entries:[],drafts:[],backups:[],calendarMonth:'2026-11',calendarSelected:'2026-11-15',
+    almanacDate:'2026-11-15',seasonTab:'calendar',almanacPreview:false,settingsTab:'appearance',
+    appearance:DEFAULT_APPEARANCE,github:{connected:false,config:null},aboutDiagnostics:null,
+    storageError:'',corruptStorage:false,katexAvailable:true,entriesSource:'local',filters:{},query:'',
+    editingId:null,draft:{title:'新手记',date:'2026-11-15',content:'# 主标题\n\n## 小节',tags:[],mood:''},
+    editorMode:'live',editorOutlineOpen:false,zenMode:false,draftStatus:'已暂存'
+  };
+
+  test('全部手记、日历风物、设置共用同一套 vigil-tabs 标签，并保留键盘导航所需的旧类名',()=>{
+    const pages=[
+      [entriesView(base),'notebook-switch','notebook-tab'],
+      [chronicleView(base),'chronicle-tabs','chronicle-tab'],
+      [settingsView(base),'settings-hub-tabs','settings-tab']
+    ];
+    for(const [html,bar,tab] of pages){
+      assert.match(html,new RegExp(`class="${bar} vigil-tabs"[^>]*role="tablist"`));
+      assert.match(html,new RegExp(`class="${tab} vigil-tab `));
+      assert.match(html,/role="tab"/);
+    }
+  });
+}
+
+{
+
+  const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+
+  test('「本地手记 / GitHub 仓库」标签也支持方向键、Home、End',()=>{
+    const main=read('src/app/shortcuts.js');
+    assert.match(main,/\.notebook-tab\[role="tab"\]/);
+    assert.match(main,/const tabs=\['local','github'\];/);
+  });
+}

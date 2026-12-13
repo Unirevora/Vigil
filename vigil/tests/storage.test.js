@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {LocalEntryRepository} from '../src/storage/repository.js';
 import {DATA_KEY,PREVIOUS_PROTOTYPE_KEY,validateDataset,makeDataset} from '../src/storage/schema.js';
 import {parseImportText,exportJson} from '../src/storage/transfer.js';
+import {storageFootprint,formatFootprint} from '../src/storage/footprint.js';
 
 class FakeStorage {
   constructor(data={}){this.data={...data};this.failWrites=false;}
@@ -65,3 +67,24 @@ test('导入检测重复 ID、错误 Schema 与无效日期',()=>{
   assert.throws(()=>parseImportText('{"schemaVersion":99,"entries":[]}'),/Schema v1/);
   assert.throws(()=>validateDataset(makeDataset([{...sample,date:'2026-02-30'}])),/字段无效/);
 });
+
+{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const entry={id:'one',date:'2026-11-15',title:'私密札记',content:'# 今晚',createdAt:'2026-11-15T00:00:00.000Z',updatedAt:'2026-11-15T00:00:00.000Z'};
+  const store=()=>{
+   const m=new Map();return {
+    get length(){return m.size;},key(index){return [...m.keys()][index]??null;},
+    getItem(key){return m.get(key)??null;},setItem(key,val){m.set(key,String(val));},
+    removeItem(key){m.delete(key);}
+   };
+  };
+
+  test('只报告 Vigil 的存储占用，不读取其它应用内容',()=>{
+   const db=store();db.setItem('unrelated-secret','hidden');db.setItem('vigil-mvp-data-v1','abc');db.setItem('vigil-mvp-backups-v1','123');
+   const {available,bytes,count}=storageFootprint(db);
+   assert.equal(available,true);assert.equal(count,2);
+   assert.equal(bytes,2*('vigil-mvp-data-v1'.length+3+'vigil-mvp-backups-v1'.length+3));
+   assert.match(formatFootprint(bytes),/ B$/);
+   assert.equal(storageFootprint({}).available,false);
+  });
+}

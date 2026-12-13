@@ -27,8 +27,7 @@ test('CSS bundle rewrites project-root URLs relative to assets/ and every target
   assert.equal(bundleRelativeUrl('/assets/a.webp'),'a.webp');
   assert.equal(bundleRelativeUrl('/fonts/t.ttf'),'../fonts/t.ttf');
   assert.equal(bundleRelativeUrl('https://x/y.png'),'https://x/y.png');
-  await buildCSS();
-  const css=read('assets/vigil.css');
+  const {output:css}=await buildCSS({write:false});
   const urls=[...css.matchAll(/url\(\s*(['"]?)([^'"\)\s]+)\1\s*\)/g)].map(m=>m[2])
     .filter(u=>!/^(?:data:|#|https?:)/.test(u));
   assert.ok(urls.length>20);

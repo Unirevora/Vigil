@@ -166,7 +166,7 @@ H1–H6、有序/无序/任务列表、表格、围栏代码（`~~~` 也可）�
 ## 11. 测试约定
 - 分层：单元/集成（`npm test`）· 离线浏览器回归（`qa-browser.py`，注意它默认找 `/usr/bin/chromium`，Windows 上需 `channel='msedge'`）· 网络诊断 · 部署健康检查。
 - 新功能同步补测试；涉及数据写入的**必须含「损坏/拒绝时不改动现有数据」的负面用例**。网络测试只用本地伪造上游与无效令牌，不访问 `api.github.com`。安全断言：令牌/密钥不落盘、带令牌与 PUT 不换通道不重试、诊断不含正文/路径/令牌。
-- 契约测试读取样式用 `tests/support/styles.js`（`readStyles()` 按 style-order 拼接，`readStyle('tabs')` 读单模块），按规则内容断言，不依赖文件名。主题：数据（storage/drafts/backups/core/features）、加密（encrypted-transfer）、git-crypt、Markdown/编辑器（math-142/editor-refine/editor-scroll-stability/release-170）、GitHub 与网络（github*/hotfix-network-155/repair-155）、界面契约（ui-reference/appearance-*/chronicle-154/release-15x/17x/tab-indicator/subpath-deploy）。
+- 契约测试读取样式用 `tests/support/styles.js`（`readStyles()` 按 style-order 拼接，`readStyle('tabs')` 读单模块，`plain()` 去掉注释与旧 `!important`），按规则内容断言，不依赖文件名。测试文件按主题命名，不带版本号或 hotfix/repair 前缀：数据（storage/drafts/backups/core/features）、加密（encrypted-transfer）、git-crypt、Markdown/编辑器（markdown/editor/editor-refine/editor-scroll-stability/writing）、GitHub 与网络（github*）、界面契约（styles/appearance/motion/chronicle/entries/version/ui-reference/settings-layout/tab-indicator/subpath-deploy/fonts）。
 - 发布前手动验收：先导出备份 → 新建/编辑/保存/阅读/删除 → 加密导出再导入（HTTPS）→ 自定义背景刷新仍在 → 用自己的 Fine-grained PAT 连仓库浏览/编辑/提交（加密仓库测 export-key）→ 中文输入法长段落与撤销 → 深浅主题与减少动效。
 
 ## 12. 部署

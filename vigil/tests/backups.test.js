@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {BackupRepository,BACKUP_KEY,BACKUP_LIMIT} from '../src/storage/backups.js';
 
 class Store {
@@ -61,3 +62,37 @@ test('备份条目结构校验失败时不写入',()=>{
   assert.throws(()=>repo.create([{...sample,date:'2026-02-30'}]),/字段无效/);
   assert.equal(storage.getItem(BACKUP_KEY),null);
 });
+
+{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const entry={id:'one',date:'2026-11-15',title:'私密札记',content:'# 今晚',createdAt:'2026-11-15T00:00:00.000Z',updatedAt:'2026-11-15T00:00:00.000Z'};
+  const store=()=>{
+   const m=new Map();return {
+    get length(){return m.size;},key(index){return [...m.keys()][index]??null;},
+    getItem(key){return m.get(key)??null;},setItem(key,val){m.set(key,String(val));},
+    removeItem(key){m.delete(key);}
+   };
+  };
+
+  test('连续相同内容只保留一份快照，不重写安全备份',()=>{
+   const db=store(),repo=new BackupRepository(db);
+   const a=repo.create([entry]);
+   const raw=db.getItem(BACKUP_KEY);
+   const b=repo.create([entry]);
+   assert.equal(a.id,b.id);
+   assert.equal(repo.list().length,1);
+   assert.equal(db.getItem(BACKUP_KEY),raw);
+   repo.create([{...entry,content:'# 改动'}]);
+   assert.equal(repo.list().length,2);
+   assert.equal(repo.get(a.id).entries[0].content,'# 今晚');
+  });
+
+  test('旧备份持久化格式和读取行为不变',()=>{
+   const db=store(),repo=new BackupRepository(db);
+   const legacy={schemaVersion:1,backups:[{id:'past',reason:'manual',label:'旧备份',createdAt:'2026-11-15T00:00:00.000Z',entries:[entry]}]};
+   db.setItem(BACKUP_KEY,JSON.stringify(legacy));
+   assert.equal(repo.list()[0].entries[0].title,'私密札记');
+   const copy=repo.create([entry]);
+   assert.equal(copy.id,'past');
+  });
+}

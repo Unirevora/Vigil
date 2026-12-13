@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildEntry,filterEntries,sortEntries} from '../src/core/entries.js';
+import {buildEntry,filterEntries} from '../src/core/entries.js';
 import {validateDataset,makeDataset} from '../src/storage/schema.js';
 import {calendarDays,archiveMonths,yearsAgoToday,shiftMonth} from '../src/core/calendar.js';
 
