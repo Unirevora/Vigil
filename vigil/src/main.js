@@ -23,6 +23,7 @@ import {GithubClient} from './github/api.js';
 import {githubDraftKey,githubDraftSnapshot} from './github/notebook.js';
 import {icon} from './ui/icons.js';
 import {createEntriesController} from './controllers/entries.js';
+import {registerOfflineShell} from './app/offline.js';
 import {mountWriting} from './ui/writing.js';
 import {VIEWS,VIEW_TITLES} from './ui/views/index.js';
 import {ensureWriting,preloadWriting} from './app/resources.js';
@@ -89,9 +90,9 @@ state.editorMode=readEditorMode(storage);
 
 function refreshDrafts(){try{state.drafts=drafts.list();state.draftError='';return true;}
   catch(err){state.draftError=err.message;state.drafts=[];return false;}}
-function refreshBackups(){try{state.backups=backups.list();state.backupError='';state.backupUnsafe=false;return true;}
-  catch(err){state.backupError=err.message;state.backups=[];state.backupUnsafe=true;return false;}}
-refreshDrafts();refreshBackups();
+async function refreshBackups(){try{state.backups=await backups.list();state.backupUsage=backups.usage();state.backupError='';state.backupUnsafe=false;return true;}
+  catch(err){state.backupError=err.message;state.backups=[];state.backupUsage={bytes:0,count:0};state.backupUnsafe=true;return false;}}
+refreshDrafts();await refreshBackups();
 
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon));
 $('#topToday').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
@@ -267,7 +268,7 @@ async function saveEntry(){
   }catch(err){showToast(err.message,{error:true});return;}
   if(!dataController.writeEntries(next)){scheduleDraftSave();return;}
   const fromRect=captureMotionRect(document.querySelector('.editor-paper'));
-  const ok=dataController.makeBackup(state.entries,'autosave','保存手记');
+  const ok=await dataController.makeBackup(state.entries,'autosave','保存手记');
   try{drafts.remove(draftKey());refreshDrafts();}catch(err){state.draftError=err.message;}
   state.selectedId=entry.id;navigate('reader');
   animatePaperUnfold(document.querySelector('.reading-paper'),fromRect);
@@ -384,7 +385,7 @@ async function removeAppearanceImage(key){
 function render(){
   cancelFrame();
   exitTypingQuietude();
-  state.storageUsage=storageFootprint(storage);
+  state.storageUsage=storageFootprint(storage,'vigil-',state.backupUsage);
   if(unifiedEditor){unifiedEditor.destroy();unifiedEditor=null;}
   if(almanacController){almanacController.destroy();almanacController=null;}
   if(previewFrame!==null){cancelAnimationFrame(previewFrame);previewFrame=null;}
@@ -715,6 +716,7 @@ document.addEventListener('focusin',preloadWriting);
 mountLifecycle({state,gh,changedDraft,saveDraftLocal});
 
 render();
+registerOfflineShell();
 if(state.migrated)showToast('已从上一版原型保留原有手记');
 if(state.storageError||state.draftError||state.backupError)
   showToast('本地存储存在异常，请到设置 → 数据查看',{error:true});

@@ -28,7 +28,7 @@ deploy.cmd --no-nginx      :: 只更新程序与 systemd 服务，不改 nginx
 3. 打包上传到 `/srv/unirecloud/apps/vigil/current.incoming`（排除 `.git`、`node_modules`、日志），并在服务器上再跑一次测试；
 4. 切换版本：当前版本 → `/srv/unirecloud/archive/vigil/previous`，新版本 → `/srv/unirecloud/apps/vigil/current`；
 5. 写入 / 更新 `vigil.service`、nginx 片段与 include，`nginx -t` 通过后热重载；
-6. 通过 nginx 做 9 项健康检查：页面、样式表、主程序、中继自检、跨站请求被拒（403）、代理设置已锁定（409）、HTTP→HTTPS 跳转（301）、页面带有中继标记、服务器可访问 GitHub API（仅提示，不阻断）。
+6. 通过 nginx 做 10 项健康检查：页面、样式表、主程序、离线壳 `sw.js`、中继自检、跨站请求被拒（403）、代理设置已锁定（409）、HTTP→HTTPS 跳转（301）、页面带有中继标记、服务器可访问 GitHub API（仅提示，不阻断）。
 
 **任何一项失败都会自动回滚**到上一版本；nginx 配置检查失败时同时恢复原有 nginx 文件。服务器上始终只保留当前与上一版本，历史版本请以 GitHub 仓库的提交 / tag 为准。
 

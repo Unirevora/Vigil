@@ -17,7 +17,8 @@ export function createState({storage}){
     calendarSelected:todayISO(),almanacDate:todayISO(),almanacPreview:false,seasonTab:'calendar',
     settingsTab:'appearance',aboutDiagnostics:null,katexAvailable:Boolean(KATEX_VERSION),
     editorFocus:false,editorOutlineOpen:false,zenMode:false,theme:'paper',editorMode:'live',appearance:null,github:gh,
-    storageError:'',draftError:'',backupError:'',backupUnsafe:false,corruptStorage:false,migrated:false
+    storageError:'',draftError:'',backupError:'',backupUnsafe:false,corruptStorage:false,migrated:false,
+    backupUsage:{bytes:0,count:0}
   };
   return {state,gh};
 }

@@ -235,6 +235,7 @@ H="https://127.0.0.1:__HTTPS_PORT____BASE__"
 check "页面"            200 "$H/"                          || rollback
 check "样式表"          200 "$H/assets/vigil.css"          || rollback
 check "主程序"          200 "$H/src/main.js"               || rollback
+check "离线壳"          200 "$H/sw.js"                    || rollback
 check "中继自检"        200 "$H/api/github/health"         || rollback
 check "跨站请求被拒绝"  403 -X POST -H "Origin: https://evil.example" "$H/api/github/proxy" || rollback
 check "代理设置已锁定"  409 -X POST -H "Content-Type: application/json" -d '{"mode":"env"}' "$H/api/github/proxy" || rollback

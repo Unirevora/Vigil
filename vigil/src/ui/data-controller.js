@@ -20,9 +20,9 @@ export function createDataController(context){
     }
     catch(err){state.storageError=err.message;showToast(`写入失败：${err.message}`,{error:true});return false;}
   }
-  function makeBackup(entries,reason,label){
+  async function makeBackup(entries,reason,label){
     if(state.backupUnsafe){showToast('备份结构异常，已阻止覆盖',{error:true});return false;}
-    try{backups.create(entries,reason,label);refreshBackups();return true;}
+    try{await backups.create(entries,reason,label);await refreshBackups();return true;}
     catch(err){state.backupError=err.message;showToast(`备份失败：${err.message}`,{error:true});return false;}
   }
   async function favoriteEntry(id){
@@ -37,7 +37,7 @@ export function createDataController(context){
   async function deleteEntry(id){
     const entry=state.entries.find(e=>e.id===id);if(!entry)return;
     if(!await confirmDialog({title:'删除这篇手记？',description:`「${entry.title}」将从文库删除，删除前会创建备份。`,confirmText:'删除',danger:true}))return;
-    if(!makeBackup(state.entries,'before-delete',`删除「${entry.title}」前`))return;
+    if(!await makeBackup(state.entries,'before-delete',`删除「${entry.title}」前`))return;
     if(writeEntries(state.entries.filter(e=>e.id!==id))){state.selectedId=null;navigate('entries');showToast('已删除，可从备份恢复');}
   }
   function exportAll(){
@@ -87,7 +87,7 @@ export function createDataController(context){
       confirmText:'备份并导入',danger:true
     }))return;
     if(!await canLeave())return;
-    if(state.entries.length&&!makeBackup(state.entries,'before-import','导入前备份'))return;
+    if(state.entries.length&&!await makeBackup(state.entries,'before-import','导入前备份'))return;
     if(writeEntries(incoming)){
       state.query='';state.filters={};navigate('entries');showToast('手记导入成功');
     }
@@ -99,28 +99,28 @@ export function createDataController(context){
       state.view==='reader'&&state.readerSource==='local'?state.selectedId:null;
     const removesDisplayedEntry=state.entries.some(e=>e.id===displayedId&&e.demo);
     if(removesDisplayedEntry&&!await canLeave())return;
-    if(!makeBackup(state.entries,'before-delete','清除示例前'))return;
+    if(!await makeBackup(state.entries,'before-delete','清除示例前'))return;
     if(writeEntries(state.entries.filter(e=>!e.demo))){
       if(removesDisplayedEntry)navigate('entries');
       else render();
       showToast('已清除示例');
     }
   }
-  function createBackup(){
+  async function createBackup(){
     if(repo.readOnly)return;
-    if(makeBackup(state.entries,'manual','手动备份')){render();showToast('备份已创建');}
+    if(await makeBackup(state.entries,'manual','手动备份')){render();showToast('备份已创建');}
   }
   async function restoreBackup(id){
     const item=state.backups.find(b=>b.id===id);if(!item)return;
     if(!await confirmDialog({title:'恢复这份备份？',description:`将当前文库替换为 ${item.entries.length} 篇手记，恢复前也会先创建安全备份。`,confirmText:'恢复',danger:true}))return;
     if(!await canLeave())return;
     const target=item.entries.map(e=>({...e}));
-    if(!makeBackup(state.entries,'before-restore','恢复前备份'))return;
+    if(!await makeBackup(state.entries,'before-restore','恢复前备份'))return;
     if(writeEntries(target)){state.filters={};navigate('entries');showToast('已恢复备份');}
   }
   async function deleteBackup(id){
     if(!await confirmDialog({title:'删除这份备份？',description:'当前手记不受影响，但此副本无法再恢复。',confirmText:'删除',danger:true}))return;
-    try{backups.remove(id);refreshBackups();render();}catch(err){showToast(err.message,{error:true});}
+    try{await backups.remove(id);await refreshBackups();render();}catch(err){showToast(err.message,{error:true});}
   }
   async function discardDraft(id){
     if(!await confirmDialog({title:'舍弃这份草稿？',description:'未正式保存的修改将丢失。',confirmText:'舍弃',danger:true}))return;
@@ -136,7 +136,7 @@ export function createDataController(context){
       const id=button.dataset.id,source=button.dataset.source,line=Number(button.dataset.line);
       try{
         const changed=toggleTask(state.entries,id,line,source);
-        if(!makeBackup(state.entries,'before-task','修改任务前快照'))return;
+        if(!await makeBackup(state.entries,'before-task','修改任务前快照'))return;
         if(writeEntries(changed)){render();showToast('已同步更新原手记中的任务状态');}
       }catch(err){showToast(err.message,{error:true});}
     },
@@ -148,7 +148,7 @@ export function createDataController(context){
     'import':button=>{requireEncryptedImport=false;$('#importFile').click();},
     'import-encrypted':button=>{requireEncryptedImport=true;$('#importFile').click();},
     'clear-demo':async button=>{await clearDemo();},
-    'create-backup':button=>{createBackup();},
+    'create-backup':async button=>{await createBackup();},
     'restore-backup':async button=>{await restoreBackup(button.dataset.id);},
     'delete-backup':async button=>{await deleteBackup(button.dataset.id);},
     'discard-draft':async button=>{await discardDraft(button.dataset.id);}

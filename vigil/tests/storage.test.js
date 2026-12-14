@@ -84,6 +84,9 @@ test('导入检测重复 ID、错误 Schema 与无效日期',()=>{
    const {available,bytes,count}=storageFootprint(db);
    assert.equal(available,true);assert.equal(count,2);
    assert.equal(bytes,2*('vigil-mvp-data-v1'.length+3+'vigil-mvp-backups-v1'.length+3));
+   const withBackups=storageFootprint(db,'vigil-',{bytes:10,count:1});
+   assert.equal(withBackups.bytes,bytes+10);
+   assert.equal(withBackups.count,count+1);
    assert.match(formatFootprint(bytes),/ B$/);
    assert.equal(storageFootprint({}).available,false);
   });

@@ -259,7 +259,7 @@ test('导入先解析和确认，失败路径不写文库；文件标记在 awai
   const backup=body.indexOf("makeBackup(state.entries,'before-import','导入前备份')");
   const write=body.indexOf('writeEntries(incoming)');
   assert.ok(parsed>=0&&confirmed>parsed&&backup>confirmed&&write>backup);
-  assert.match(body,/if\(state\.entries\.length&&!makeBackup\(state\.entries,'before-import','导入前备份'\)\)return;/);
+  assert.match(body,/if\(state\.entries\.length&&!await makeBackup\(state\.entries,'before-import','导入前备份'\)\)return;/);
   assert.match(body,/catch\(err\)\{showToast\(`导入失败：\$\{err\.message\}`,\{error:true\}\);return;\}/);
   const process=functionSource(source,'processImportFile');
   const reset=process.indexOf('requireEncryptedImport=false');
@@ -287,7 +287,7 @@ test('动作处理器使用原始 button，并正确读取 dataset.id 与导入�
     ['import',"button=>{requireEncryptedImport=false;$('#importFile').click();}"],
     ['import-encrypted',"button=>{requireEncryptedImport=true;$('#importFile').click();}"],
     ['clear-demo','async button=>{await clearDemo();}'],
-    ['create-backup','button=>{createBackup();}'],
+    ['create-backup','async button=>{await createBackup();}'],
     ['restore-backup','async button=>{await restoreBackup(button.dataset.id);}'],
     ['delete-backup','async button=>{await deleteBackup(button.dataset.id);}'],
     ['discard-draft','async button=>{await discardDraft(button.dataset.id);}']

@@ -8,12 +8,14 @@
 - 第三方库全部在 `vendor/` 本地提供：CodeMirror 5（核心、Markdown mode、列表延续）与 KaTeX 0.16.x ESM（`vendor/katex/katex.mjs`，MathML 输出，不加载字体二进制）。许可见 `vendor/NOTICE.md`。
 - 样式只有一个运行时请求：`assets/vigil.css`，由 `scripts/build-css.mjs` 从 `src/styles/` 的功能模块生成（见第 5 节）。
 - `scripts/dev-server.mjs` 是自带的静态服务器兼 GitHub 同源中继，只监听 `127.0.0.1`。`npm run dev` / `npm start` 先构建 CSS 再启动它，默认 `http://127.0.0.1:5173/`。
+- 根目录 `sw.js` 与 `src/app/offline.js` 提供离线壳：在 HTTPS / localhost 安全上下文注册，安装时预缓存源码模块、样式、内置视觉资源、CodeMirror 与 KaTeX；同源静态 GET 采用网络优先并回退缓存，`api/` 中继与所有非 GET 请求不拦截、不缓存。
 - 所有资源、脚本与 `api/...` 中继地址都写成**相对路径**，因此可以部署在子路径（如 `/vigil/`）下。
 
 ```text
 index.html                 外壳：侧栏导航、顶栏操作、主区域、SVG 滤镜定义
+sw.js                      离线壳：预缓存应用静态资源，网络优先、断网回退缓存
 └── src/main.js            启动装配、本地 actions 与视图挂载
-    ├── app/                共享状态、路由、按需资源、快捷键、页面生命周期
+    ├── app/                共享状态、路由、按需资源、快捷键、页面生命周期、离线壳注册
     ├── controllers/        草稿、外观、设置、手记列表（含检索线程）、编辑器交互
     ├── core/              纯函数：条目、日期、日历、节气、Markdown、公式、安全 HTML、诊断
     ├── data/              首次运行的示例手记
@@ -62,10 +64,10 @@ index.html                 外壳：侧栏导航、顶栏操作、主区域、SV
 | `schema.js` | Schema v1：`normalizeEntry`、`validateDataset`、`makeDataset`；单次最多 10000 篇、导入 8 MB |
 | `repository.js` | `LocalEntryRepository`：所有正式手记读写的唯一入口；数据损坏时进入只读，**绝不以空数组覆盖** |
 | `drafts.js` | `DraftRepository`：最多 40 份草稿，与正式手记隔离 |
-| `backups.js` | `BackupRepository`：最多 5 份完整快照；与最新快照内容完全相同时复用、不占新槽 |
+| `backups.js` | `BackupRepository`：最多 5 份完整快照；与最新快照内容完全相同时复用、不占新槽。优先使用 IndexedDB `vigil-backups-v1`（store `backups`，每条快照一条记录，读写与淘汰在单个事务内完成）；旧 `vigil-mvp-backups-v1` 校验后一次性迁入并移除旧键，损坏或写入失败保留原键；IndexedDB 不可用时回退旧 localStorage 读写 |
 | `transfer.js` | JSON 导出、导入解析 |
 | `encrypted-transfer.js` | 口令加密 JSON 备份（第 4 节） |
-| `footprint.js` | 只读估算以 `vigil-` 开头的 localStorage 键值长度（UTF-16），不读内容、不统计 IndexedDB |
+| `footprint.js` | 只读估算以 `vigil-` 开头的 localStorage 键值长度（UTF-16），并可合并 IndexedDB 备份记录的大小；不读取正文内容 |
 
 ### editor/
 
@@ -85,6 +87,7 @@ index.html                 外壳：侧栏导航、顶栏操作、主区域、SV
 
 - `insights/insights.js`：从 `- [ ]` 收集任务（识别 `📅`、`due:`、`截止:`、`期限:` 后的 `YYYY-MM-DD`）、勾选时校验原文行未变再回写并先建快照；`[[标题]]` 双向引用与未解析链接；近七日、连续记录、标签等回顾指标与每日回顾提问。全部本地计算。
 - `appearance/settings.js`：外观默认值、白名单规范化（旧背景值 `plum`/`bamboo`/`waves` 自动映射）、主题色派生侧栏色板；`appearance/background.js`：自定义图片以 Blob 存入 IndexedDB，并做 Canvas 压缩。
+- `app/offline.js` 与 `sw.js`：安全上下文注册 Service Worker；安装时预缓存全部 `src/` 模块、`assets/` 视觉资源与运行必需的 vendor 文件，激活时清理旧缓存并接管页面；联网时网络优先刷新缓存（超时 3.5 s 回退），断网时返回缓存，导航失败回退 `index.html`；`api/` 中继、`sw.js` 自身与非 GET 请求直接放行。
 - `glass/liquid-glass.js`：悬浮控件的光学层。支持时挂 SVG `feDisplacementMap`（`#vigil-glass-bend`），同时绘制与当前壁纸对齐、仅边缘位移的 Canvas 作为稳定背衬；文字与焦点环不受影响。
 - `effects/spectral-drape.js`：原创 Canvas 2D 点阵帷幕，默认关闭；缓存光点贴图、预计算网格、最多约 160 万像素 / DPR≤1、≤30fps 按需唤醒；相同参数不重启、后台暂停、关闭动效或减少动效时只画静态帧。
 - `ui/action-dispatcher.js`：按 `dataset.action` 查合并注册表并等待 handler，原样传递 button；未知动作与非函数项静默忽略。
@@ -101,7 +104,8 @@ index.html                 外壳：侧栏导航、顶栏操作、主区域、SV
 | --- | --- | --- |
 | localStorage | `vigil-mvp-data-v1` | 正式手记，`{schemaVersion:1, entries:[…]}` |
 | localStorage | `vigil-mvp-drafts-v1` | 草稿（≤40；本地键或 `github:<128 位哈希>`），输入 650 ms 防抖保存；达到上限后拒绝新增，不自动删除旧草稿 |
-| localStorage | `vigil-mvp-backups-v1` | 最多 5 份快照，`{schemaVersion:1, backups:[{id,createdAt,reason,label,entries}]}` |
+| IndexedDB | `vigil-backups-v1`（store `backups`） | 最多 5 份快照记录 `{id,createdAt,reason,label,entries,seq}`；`seq` 仅用于稳定排序 |
+| localStorage（旧键） | `vigil-mvp-backups-v1` | 旧备份格式 `{schemaVersion:1, backups:[{id,createdAt,reason,label,entries}]}`：启动时校验后迁入 IndexedDB 并移除；损坏或迁移失败保留原键，IndexedDB 不可用时继续读写 |
 | localStorage | `vigil-github-repository-v1` | 仓库 owner、repo、分支、目录，**不含令牌** |
 | localStorage | `vigil-appearance-v142` | 外观偏好（主题、主题色、背景、透明度、字体、排版、侧栏、动效、点阵帷幕等） |
 | localStorage | `vigil-editor-mode-v142` | 编辑器上次使用的模式 |

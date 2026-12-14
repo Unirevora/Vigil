@@ -12,7 +12,7 @@ export function createSettingsController({state,storage,$,settingsLayer,mobileMe
     const focused=document.activeElement;
     const restoreFocus=settingsLayer.contains(focused);
     closeThemedSelect();
-    state.storageUsage=storageFootprint(storage);
+    state.storageUsage=storageFootprint(storage,'vigil-',state.backupUsage);
     $('#settingsWindow').innerHTML=settingsView(state);
     mountThemedSelects(settingsLayer);
     syncTabIndicators(settingsLayer,{animate:animateTabs&&state.appearance.motionMode!=='off'});

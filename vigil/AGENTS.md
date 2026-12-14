@@ -40,6 +40,7 @@ deploy.cmd | npm run deploy               # 一键部署（见第 12 节）
 
 ```text
 index.html               外壳：侧栏导航、顶栏、主区域、SVG 滤镜定义；<script type=module src=src/main.js>
+sw.js                    离线壳：预缓存应用静态资源，网络优先 / 断网回退缓存；不拦截 api/ 中继
 src/main.js              启动装配、共享 state/gh、路由、本地 actions、草稿机、render、CodeMirror 单实例、键盘与生命周期；唯一的 DOM 协调者
 src/core/                纯函数：entries(排序/检索/筛选/统计) format(日期/escapeHtml/字数) calendar almanac(节气)
                          markdown(阅读渲染) math(KaTeX 受限渲染) safe-html(白名单) diagnostics(APP_VERSION/RELEASE_NAME)
@@ -70,7 +71,8 @@ vendor/                  codemirror/ katex/ NOTICE.md
 | --- | --- | --- |
 | localStorage | `vigil-mvp-data-v1` | 正式手记 `{schemaVersion:1, entries:[…]}` |
 | localStorage | `vigil-mvp-drafts-v1` | 草稿（≤40；本地键或 `github:<128 位哈希>`），650 ms 防抖 |
-| localStorage | `vigil-mvp-backups-v1` | 最多 5 份快照；与最新快照相同则复用 |
+| IndexedDB | `vigil-backups-v1`（store `backups`） | 最多 5 份本地快照；与最新快照相同则复用 |
+| localStorage（旧键） | `vigil-mvp-backups-v1` | 旧备份格式：启动时校验后迁入 IndexedDB，校验或写入失败保留原键且不覆盖；IndexedDB 不可用时继续在此读写 |
 | localStorage | `vigil-github-repository-v1` | owner/repo/branch/目录，**不含令牌** |
 | localStorage | `vigil-appearance-v142` / `vigil-editor-mode-v142` | 外观偏好 / 编辑器上次模式 |
 | localStorage | `vigil-sidebar-collapsed-v1` / `vigil-mobile-nav-open-v1` | 侧栏状态 |
@@ -166,7 +168,7 @@ H1–H6、有序/无序/任务列表、表格、围栏代码（`~~~` 也可）�
 ## 11. 测试约定
 - 分层：单元/集成（`npm test`）· 离线浏览器回归（`qa-browser.py`，注意它默认找 `/usr/bin/chromium`，Windows 上需 `channel='msedge'`）· 网络诊断 · 部署健康检查。
 - 新功能同步补测试；涉及数据写入的**必须含「损坏/拒绝时不改动现有数据」的负面用例**。网络测试只用本地伪造上游与无效令牌，不访问 `api.github.com`。安全断言：令牌/密钥不落盘、带令牌与 PUT 不换通道不重试、诊断不含正文/路径/令牌。
-- 契约测试读取样式用 `tests/support/styles.js`（`readStyles()` 按 style-order 拼接，`readStyle('tabs')` 读单模块，`plain()` 去掉注释与旧 `!important`），按规则内容断言，不依赖文件名。测试文件按主题命名，不带版本号或 hotfix/repair 前缀：数据（storage/drafts/backups/core/features）、加密（encrypted-transfer）、git-crypt、Markdown/编辑器（markdown/editor/editor-refine/editor-scroll-stability/writing）、GitHub 与网络（github*）、界面契约（styles/appearance/motion/chronicle/entries/version/ui-reference/settings-layout/tab-indicator/subpath-deploy/fonts）。
+- 契约测试读取样式用 `tests/support/styles.js`（`readStyles()` 按 style-order 拼接，`readStyle('tabs')` 读单模块，`plain()` 去掉注释与旧 `!important`），按规则内容断言，不依赖文件名。测试文件按主题命名，不带版本号或 hotfix/repair 前缀：数据（storage/drafts/backups/core/features）、加密（encrypted-transfer）、git-crypt、Markdown/编辑器（markdown/editor/editor-refine/editor-scroll-stability/writing）、GitHub 与网络（github*）、离线壳（offline-shell）、界面契约（styles/appearance/motion/chronicle/entries/version/ui-reference/settings-layout/tab-indicator/subpath-deploy/fonts）。
 - 发布前手动验收：先导出备份 → 新建/编辑/保存/阅读/删除 → 加密导出再导入（HTTPS）→ 自定义背景刷新仍在 → 用自己的 Fine-grained PAT 连仓库浏览/编辑/提交（加密仓库测 export-key）→ 中文输入法长段落与撤销 → 深浅主题与减少动效。
 
 ## 12. 部署

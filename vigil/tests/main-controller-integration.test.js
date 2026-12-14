@@ -98,7 +98,7 @@ test('main 不再持有已迁出的域状态、函数或重复保存实现',()=>
   const save=functionSource(main,'saveEntry');
   assert.match(save,/if\(state\.editorOrigin==='github'\)\{await githubController\.saveGithubEntry\(\);return;\}/);
   assert.match(save,/if\(!dataController\.writeEntries\(next\)\)\{scheduleDraftSave\(\);return;\}/);
-  assert.match(save,/const ok=dataController\.makeBackup\(state\.entries,'autosave','保存手记'\);/);
+  assert.match(save,/const ok=await dataController\.makeBackup\(state\.entries,'autosave','保存手记'\);/);
   assert.ok(save.indexOf('dataController.writeEntries(next)')<save.indexOf("dataController.makeBackup(state.entries,'autosave'"));
 });
 

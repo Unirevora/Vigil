@@ -15,11 +15,12 @@
 
 使用内置 `node:test`，不需要安装依赖。按主题划分：
 
-- **数据**：`storage`、`drafts`、`backups`、`core`、`features`——Schema v1 校验、损坏数据只读保护、草稿隔离、快照上限与去重、筛选与任务识别。
+- **数据**：`storage`、`drafts`、`backups`、`core`、`features`——Schema v1 校验、损坏数据只读保护、草稿隔离、快照上限与去重、筛选与任务识别；备份同时覆盖 IndexedDB 读写、旧 `vigil-mvp-backups-v1` 迁移与失败保留、配额失败不产生半份记录，以及 IndexedDB 不可用时回退 localStorage。
 - **加密**：`encrypted-transfer`——中文 / emoji 往返、随机盐与 IV、错误口令、密文篡改、版本 / 算法不符、短口令、非法 Base64。
 - **git-crypt**：`git-crypt`、`github-git-crypt`——密钥文件解析、与独立 OpenSSL AES-CTR/HMAC-SHA1 结果逐字节一致、错误密钥与篡改拒绝、`.gitattributes` 规则与提交前拦截。
 - **Markdown / 编辑器**：`markdown`、`editor`、`editor-refine`、`editor-scroll-stability`、`writing`——KaTeX、实时装饰范围、换行、H1–H6、Callout、白名单 HTML、工具栏格式化、大纲与版心；`decorateNow` 选区命中用 for 循环（早退），`findNext` 大小写缓存。
 - **GitHub 与网络**：`github*`——SHA 写入与冲突、匿名 / 令牌隔离、连接三阶段、备用通道、同源中继、浏览器链路诊断、fetch 生命周期、HTTP CONNECT 与 SOCKS5（本地模拟 TLS 上游，临时 CA 不随项目交付）、诊断 CLI。
+- **离线壳**：`offline-shell`——预缓存清单覆盖全部源码模块、视觉资源与运行必需的 vendor 且文件存在；安装 / 激活清理旧缓存；只接管同源静态 GET，`api/` 中继、`sw.js` 与非 GET 请求放行；断网时静态资源、根路径与深层导航回退缓存，联网返回最新内容；注册限制在安全上下文并按子路径解析作用域。
 - **界面契约**：`styles`、`appearance`、`motion`、`chronicle`、`entries`、`version`、`ui-reference`、`settings-layout`、`tab-indicator`、`subpath-deploy`、`fonts`——读取 CSS 与视图源码，检查层叠分层与统一样式接口、器透纸温与毛玻璃范围、夜间墨玉罗盘与单色源、编年分卷眉与卷首卡、竖排书耳与节气签、大纲行为、落笔退隐与展信转场、子路径与 CSS 地址换算、代理锁、`package.json` / 侧栏 / 关于页 / 诊断的版本号一致。`styles` 另外检查按需加载与 `main.js` 的职责拆分；`entries` 检查目录分页与索引失效；`fonts` 检查分片回退与内容摘要。
 
 CSS 契约测试应通过 `tests/support/styles.js` 读取样式：`readStyles()` 按 `scripts/style-order.json` 顺序拼接全部模块，`readStyle('tabs')` 读取单个功能模块。
@@ -51,7 +52,7 @@ VIGIL_QA_SHOTS=out python scripts/qa-browser.py   # 需要截图时指定目录
 
 ### 1.3 部署健康检查
 
-`scripts/deploy.mjs` 先在本地检查字体、构建 CSS、运行单元测试，上传后在服务器上再跑一次测试，切换版本后通过 nginx 检查：页面 200、样式表 200、主程序 200、中继自检 200、跨站 POST 被拒 403、代理设置已锁定 409、HTTP→HTTPS 跳转 301、页面带 `vigil-relay` 标记；服务器能否访问 GitHub API 只提示、不阻断。任一必检项失败自动回滚到上一版本。
+`scripts/deploy.mjs` 先在本地检查字体、构建 CSS、运行单元测试，上传后在服务器上再跑一次测试，切换版本后通过 nginx 检查：页面 200、样式表 200、主程序 200、离线壳 `sw.js` 200、中继自检 200、跨站 POST 被拒 403、代理设置已锁定 409、HTTP→HTTPS 跳转 301、页面带 `vigil-relay` 标记；服务器能否访问 GitHub API 只提示、不阻断。任一必检项失败自动回滚到上一版本。
 
 ### 1.4 发布前手动验收
 
@@ -101,6 +102,7 @@ VIGIL_QA_SHOTS=out python scripts/qa-browser.py   # 需要截图时指定目录
 **环境依赖：**
 
 - 加密备份、git-crypt、剪贴板需要 HTTPS 或 localhost。
+- 离线壳同样只在 HTTPS 或 localhost 注册，首次在线加载后生效；字体分片按需缓存，未缓存的字形回退系统字体。GitHub 文库与网络诊断离线时不可用。
 - 毛玻璃与 SVG 位移在 Safari / Firefox 中合成效果不同；不支持 `backdrop-filter` 或开启「减少透明度」时回退实色。
 - 自定义背景受浏览器 IndexedDB 配额限制，未做大文件压力测试。
 - 节气与月相为近似计算，不能替代天文台数据。
